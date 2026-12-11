@@ -1,0 +1,10 @@
+# Jamais dans Git
+*.pem
+*.key
+*.tfstate
+*.tfstate.*
+*.tfvars
+.terraform/
+kubeconfig*
+.env
+~$*
