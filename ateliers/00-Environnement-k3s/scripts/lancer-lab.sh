@@ -134,6 +134,14 @@ lancer() {
   if [ -n "$IP_PC" ]; then autoriser_ssh pc "${IP_PC}/32"; ok "votre PC autorisé (${IP_PC})"; fi
   if [ "$SSH_OUVERT" -eq 1 ]; then autoriser_ssh secours "0.0.0.0/0"; ok "SSH ouvert à toute adresse (clé obligatoire)"; fi
 
+  # Adresse fixe réservée AVANT la machine : si AWS la refuse (5 au plus par compte),
+  # aucune machine n'est créée pour rien.
+  if [ -z "$EIP" ]; then
+    EIP="$(aws ec2 allocate-address --domain vpc --query AllocationId --output text \
+      --tag-specifications "ResourceType=elastic-ip,Tags=[{Key=Name,Value=${MACHINE}},{Key=Project,Value=${PROJET}}]")" \
+      || die "adresse IP fixe refusée (5 au plus par compte) : libérez-en une dans EC2 > Elastic IPs, puis relancez."
+  fi
+
   mkdir -p "$HOME/.ssh"; chmod 700 "$HOME/.ssh"
   CLE="$HOME/.ssh/lab_ed25519"
   [ -f "$CLE" ] || ssh-keygen -q -t ed25519 -N '' -C formation-lab -f "$CLE"
@@ -172,10 +180,6 @@ UD
   fi
   aws ec2 wait instance-running --instance-ids "$ID"
 
-  if [ -z "$EIP" ]; then
-    EIP="$(aws ec2 allocate-address --domain vpc --query AllocationId --output text \
-      --tag-specifications "ResourceType=elastic-ip,Tags=[{Key=Name,Value=${MACHINE}},{Key=Project,Value=${PROJET}}]")" || die "adresse IP fixe refusée."
-  fi
   aws ec2 associate-address --allocation-id "$EIP" --instance-id "$ID" --allow-reassociation >/dev/null
   IP="$(aws ec2 describe-addresses --allocation-ids "$EIP" --query 'Addresses[0].PublicIp' --output text)"
   ok "${MACHINE} : ${ID}, adresse fixe ${IP}"
