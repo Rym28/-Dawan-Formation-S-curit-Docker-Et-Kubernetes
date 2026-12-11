@@ -26,7 +26,7 @@ set -euo pipefail
 # Versions épinglées — À VÉRIFIER AVANT CHAQUE SESSION
 # (changement de version = relire les ateliers qui en dépendent)
 # ------------------------------------------------------------------------------
-K3S_VERSION="v1.32.3+k3s1"
+K3S_VERSION="v1.37.3+k3s1"
 HELM_VERSION="v3.16.4"
 TRIVY_VERSION="0.76.2"
 HADOLINT_VERSION="v2.12.0"

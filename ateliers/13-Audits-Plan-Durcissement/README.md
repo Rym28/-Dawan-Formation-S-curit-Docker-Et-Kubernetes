@@ -96,9 +96,9 @@ Deux `FAIL` attendus : `1.2.30`, que vous corrigerez, et `1.2.26` (`--etcd-cafil
 **Terminal `lab`**
 
 ```bash
-# Version installée, puis dernière version publiée pour la branche 1.32 et version stable
+# Version installée, puis dernière version publiée pour sa branche (1.37) et version stable
 kubectl get nodes
-curl -s https://update.k3s.io/v1-release/channels | jq -r '.data[] | select(.name == "v1.32" or .name == "stable") | "\(.name) : \(.latest)"'
+curl -s https://update.k3s.io/v1-release/channels | jq -r '.data[] | select(.name == "v1.37" or .name == "stable") | "\(.name) : \(.latest)"'
 # Le scan des images : terminé quand « jobs » n'affiche plus rien
 jobs; cat trivy-campus.txt
 ```
@@ -108,7 +108,7 @@ jobs; cat trivy-campus.txt
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Votre version de k3s a-t-elle encore des correctifs ? Combien de versions mineures de retard sur `stable` ?
+1. Votre version de k3s est-elle la dernière de sa branche ? Combien de versions mineures de retard sur `stable` ? Que faudra-t-il surveiller dans six mois ?
 2. Les images du Campus étaient « propres » le jour de leur construction. Pourquoi ne le sont-elles plus ?
 
 </div>

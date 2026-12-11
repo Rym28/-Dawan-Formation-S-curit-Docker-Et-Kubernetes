@@ -107,7 +107,7 @@ L'installation prend environ 10 minutes. **Le formateur commence l'apport suivan
 | crée un pare-feu qui n'ouvre que le **port 22**, à CloudShell et à votre PC | aucun service de la formation n'est visible depuis Internet |
 | crée la VM, **sans rôle IAM** | une machine volontairement vulnérable ne doit donner aucun droit sur AWS |
 | réserve une adresse IP fixe | `ssh lab` marche encore demain matin |
-| installe Docker CE, k3s `v1.32.3+k3s1`, Helm, Trivy, hadolint, kubesec, yq, Checkov | les outils des ateliers, en versions épinglées (Docker : dernière version stable) |
+| installe Docker CE, k3s `v1.37.3+k3s1`, Helm, Trivy, hadolint, kubesec, yq, Checkov | les outils des ateliers, en versions épinglées (Docker : dernière version stable) |
 | prépare `~/.kube/config` (mode 600) | `kubectl` et `helm` fonctionnent sans `sudo` ; ce fichier donne les pleins pouvoirs sur le cluster |
 
 <details class="tip" markdown>
@@ -166,7 +166,7 @@ Outils
   ✔ docker                 Docker version 29.x.x, build …
   ✔ docker sans sudo       le démon répond (groupe docker actif)
   ✔ docker compose         Docker Compose version v2.x.x
-  ✔ kubectl                Client Version: v1.32.3+k3s1
+  ✔ kubectl                Client Version: v1.37.3+k3s1
   ✔ helm                   v3.16.4+g7877b45
   ✔ trivy                  Version: 0.76.2
   ✔ hadolint               Haskell Dockerfile Linter 2.12.0
@@ -176,13 +176,13 @@ Outils
   …
 Cluster k3s
   ✔ kubeconfig             /home/ubuntu/.kube/config (mode 600)
-  ✔ nœud lab               Ready (v1.32.3+k3s1)
+  ✔ nœud lab               Ready (v1.37.3+k3s1)
   ✔ pods kube-system       7 pods Running ou Completed
 
 Tout est prêt.
 
 NAME   STATUS   ROLES                  AGE   VERSION        INTERNAL-IP    …   CONTAINER-RUNTIME
-lab    Ready    control-plane,master   12m   v1.32.3+k3s1   172.31.20.15   …   containerd://2.0.x-k3s…
+lab    Ready    control-plane,master   12m   v1.37.3+k3s1   172.31.20.15   …   containerd://2.0.x-k3s…
 
 NAME                                      READY   STATUS      RESTARTS   AGE
 coredns-…                                 1/1     Running     0          12m
@@ -456,7 +456,7 @@ L'environnement est prêt, mais volontairement **tel qu'une équipe autoformée 
 - [ ] Dans CloudShell, la commande s'est terminée par `==> Environnement prêt.`
 - [ ] `ssh lab` ouvre une session `ubuntu@lab`, depuis CloudShell **et** depuis votre PC.
 - [ ] `verifier-lab.sh` se termine par `Tout est prêt.`
-- [ ] `kubectl get nodes` affiche `lab` en `Ready`, version `v1.32.3+k3s1`.
+- [ ] `kubectl get nodes` affiche `lab` en `Ready`, version `v1.37.3+k3s1`.
 - [ ] Le Campus s'est affiché dans le navigateur du PC à l'adresse `http://localhost:8080`, par tunnel SSH.
 - [ ] `kubectl get namespace campus` répond `NotFound` (le namespace a été supprimé).
 
