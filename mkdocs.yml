@@ -1,7 +1,9 @@
 # Site des ateliers stagiaires : « Sécuriser Docker et Kubernetes » (Dawan, CYB102776-F)
-#   pip install mkdocs-material mkdocs-same-dir
+#   pip install -r requirements.txt
 #   mkdocs serve      (aperçu local sur http://127.0.0.1:8000)
 #   mkdocs build      (site statique dans site/)
+# Cloudflare Pages : commande de build « mkdocs build », dossier de sortie « site »
+# (requirements.txt est installé automatiquement ; variable PYTHON_VERSION = 3.12).
 # Les pages sont les README.md du dépôt, laissés à leur place : le plugin same-dir
 # permet d'utiliser la racine du dépôt comme dossier des pages.
 
@@ -9,7 +11,6 @@ site_name: "Sécuriser Docker et Kubernetes — Ateliers"
 site_description: "Ateliers pratiques de la formation Dawan « Sécuriser Docker et Kubernetes » (CYB102776-F) : k3s, Bitbucket Pipelines, fil rouge Campus Summer Portal."
 site_author: "Rym Regaieg"
 copyright: "Copyright &copy; 2026 Rym Regaieg — formation Dawan CYB102776-F"
-site_url: "https://rym28.github.io/-Dawan-Formation-S-curit-Docker-Et-Kubernetes/"
 repo_url: "https://github.com/Rym28/-Dawan-Formation-S-curit-Docker-Et-Kubernetes"
 repo_name: "Dawan · Sécuriser Docker et Kubernetes"
 edit_uri: ""
@@ -36,6 +37,7 @@ exclude_docs: |
   *.yaml
   *.sh
   *.tf
+  requirements.txt
   !mkdocs.yml
 
 theme:
