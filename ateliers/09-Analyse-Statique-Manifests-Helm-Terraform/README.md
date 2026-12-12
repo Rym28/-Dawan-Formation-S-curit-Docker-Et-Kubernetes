@@ -1,21 +1,25 @@
 # Atelier 09 : Analyse statique des manifests, du chart Helm et du Terraform
 
 ### Objectifs Pédagogiques :
-* **Scanner** des manifests Kubernetes avec kubesec, Checkov et Trivy, et **comparer** ce que dit chaque outil.
+* **Scanner** des manifests Kubernetes avec kubesec, Checkov et Trivy, et **comparer** leurs réponses.
 * **Analyser** un chart Helm à partir de son rendu, et **repérer** ce que les scanners ne voient pas.
-* **Lire** un fichier Terraform sans connaître l'outil, **comparer** avec sa version corrigée et **justifier** une exception.
+* **Lire** un fichier Terraform, **comparer** avec sa version corrigée et **justifier** une exception.
 * **Transformer** un scan en barrière : un code de retour qui arrête le pipeline.
+* **Comparer** avec SonarQube, le serveur d'analyse partagé de la session.
 
-> Programme Dawan CYB102776-F : Module 4 « Intégrer la sécurité Kubernetes dans les pipelines et la supervision » · Objectifs 2 et 3 · Durée : 60 min
+> **Programme Dawan CYB102776-F, module 4** « Intégrer la sécurité Kubernetes dans les pipelines et la supervision » · Durée : 70 min
 >
-> Reprend les Lab 01 (analyse statique des configurations) et Lab 02 (scan IaC Terraform) de la formation.
+> Points traités : scans de configuration (manifests, charts Helm, YAML) · outils d'analyse statique Kubernetes / IaC (Kubernetes, Terraform), dont SonarQube.
 
 <div class="admonition note" markdown>
-<p class="admonition-title"><strong>Prérequis et modalités</strong></p>
+<p class="admonition-title"><strong>Comment travailler</strong></p>
 
-* **Environnement :** votre machine `lab`, ouverte avec `ssh lab`. kubesec, Checkov, Trivy et Helm y sont installés.
+* Ouvrez un terminal sur votre machine : `ssh lab` (Atelier 00). kubesec, Checkov, Trivy et Helm y sont installés.
+* **Tout est donné.** Copiez les commandes **une par une**, dans l'ordre. Chaque commande est précédée d'un commentaire `#` qui dit ce qu'elle fait.
+* Chaque bloc commence par un **Résumé** : lisez-le avant de taper.
+* Comparez avec le **Résultat attendu**, puis répondez aux questions.
 * **Terraform n'est pas installé, et c'est voulu :** rien n'est créé sur AWS. Les scanners **lisent** les fichiers.
-* **Tout est donné**, versions corrigées comprises.
+* **Pour l'exercice 4 :** votre identifiant et votre mot de passe SonarQube, remis par le formateur en message privé.
 
 </div>
 
@@ -23,85 +27,115 @@
 
 ## Contexte Métier
 
-Un collègue de l'Université Horizon a copié un manifest trouvé dans un tutoriel, et tout le durcissement était à refaire. Au même moment, un robot a trouvé le port 6443 du serveur quelques minutes après sa création : le pare-feu avait été écrit, lui aussi, à partir d'un tutoriel. Ces erreurs étaient **lisibles dans des fichiers**, avant tout déploiement.
+Un collègue de l'Université Horizon a copié un manifest trouvé dans un tutoriel : tout le durcissement était à refaire. Au même moment, un robot a trouvé le port 6443 du serveur quelques minutes après sa création : le pare-feu venait, lui aussi, d'un tutoriel. Ces erreurs étaient **lisibles dans des fichiers**, avant tout déploiement.
 
 | Outil | Ce qu'il lit | Ce qu'il répond |
 | :--- | :--- | :--- |
-| **kubesec** | les objets qui lancent des pods | une **note** (négative = dangereux) et des conseils |
+| **kubesec** | les objets qui lancent des pods | une **note** (négative = dangereux) |
 | **Checkov** | Kubernetes, Helm, Terraform, Dockerfile… | une liste de règles **PASSED / FAILED** |
-| **Trivy** (`trivy config`) | les mêmes formats | des problèmes classés par **gravité** ; il a repris les règles de **tfsec** |
+| **Trivy** (`trivy config`) | les mêmes formats | des problèmes classés par **gravité** (il a repris les règles de **tfsec**) |
+| **SonarQube** (serveur partagé) | le code **et** l'IaC (Kubernetes, Terraform, Dockerfile) | des problèmes suivis dans le temps, sur un tableau de bord |
 
 ---
 
 ## Étape 0 : Préparer le dossier (2 min)
 
+**Résumé :** vous copiez les fichiers de l'atelier, le chart Helm du Campus et le Campus de départ.
+
 **Terminal `lab`**
 
 ```bash
-mkdir -p ~/atelier09 && cd ~/atelier09
-cp -r ~/formation/ateliers/09-Analyse-Statique-Manifests-Helm-Terraform/starter/. .
-cp -r ~/formation/campus-app/campus-chart ~/formation/ateliers/commun/campus-depart.yaml .
+# Copie les fichiers de l'atelier dans ~/atelier09
+cp -r ~/formation/ateliers/09-Analyse-Statique-Manifests-Helm-Terraform/starter ~/atelier09
+
+# Se place dans ce dossier
+cd ~/atelier09
+
+# Copie le chart Helm du Campus
+cp -r ~/formation/campus-app/campus-chart .
+
+# Copie le Campus de départ (non durci)
+cp ~/formation/ateliers/commun/campus-depart.yaml .
+
+# Liste le contenu du dossier
 ls
 ```
 
-Résultat attendu : `campus-chart  campus-depart.yaml  manifests  terraform  terraform-corrige`.
+Résultat attendu : `analyse-sonar.sh  campus-chart  campus-depart.yaml  manifests  terraform  terraform-corrige`.
 
 ---
 
 ## Exercice 1 : Scanner les manifests (20 min)
 
-<div class="admonition abstract" markdown>
-<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
-
-* Trois outils, trois façons de dire la même chose : une note, une liste de règles, une gravité.
-* Un scan ne bloque rien tant qu'il ne renvoie pas un **code d'erreur**.
-
-</div>
-
-**À faire :** scannez le Campus de départ avec les trois outils.
+**Résumé :** vous scannez le Campus de départ avec les trois outils : une note (kubesec), des règles (Checkov), des gravités (Trivy).
 
 **Terminal `lab`**
 
 ```bash
-# kubesec : une note par Deployment
-kubesec scan campus-depart.yaml | jq -r '.[] | select(.object | startswith("Deployment")) | "\(.object)\t\(.score)"'
-# Checkov : le bilan, puis les règles les plus violées
+# kubesec : la note de chaque Deployment
+kubesec scan campus-depart.yaml | jq -c '.[] | {object, score}' | grep Deployment
+
+# Checkov : scanne le fichier et range le rapport dans checkov.txt
 checkov -f campus-depart.yaml --framework kubernetes --compact --quiet > checkov.txt
-grep "Passed checks" checkov.txt; grep "^Check:" checkov.txt | sort | uniq -c | sort -rn | head -6
-# Trivy : seulement les problèmes graves
-trivy config -q --severity HIGH,CRITICAL campus-depart.yaml | grep -E "^(Failures|KSV)" | head -6
-```
 
-**À faire :** scannez la version durcie du backend, puis utilisez Trivy comme **barrière**.
+# Checkov : le bilan (règles réussies, règles échouées)
+grep "Passed checks" checkov.txt
 
-**Terminal `lab`**
+# Checkov : une règle échouée, « conteneurs root » (une ligne par Deployment fautif)
+grep "CKV_K8S_23" checkov.txt
 
-```bash
-# Le bloc de sécurité du conteneur backend durci
-yq 'select(.kind == "Deployment") | .spec.template.spec.containers[0].securityContext' manifests/campus-backend-durci.yaml
-# Sa note kubesec
-kubesec scan manifests/campus-backend-durci.yaml | jq -r '.[] | select(.object | startswith("Deployment")) | .message'
-# Barrière : le code retour décide (0 = passe, 1 = refusé)
-trivy config -q --severity HIGH,CRITICAL --exit-code 1 campus-depart.yaml >/dev/null; echo "départ : code $?"
-trivy config -q --severity HIGH,CRITICAL --exit-code 1 manifests/campus-backend-durci.yaml >/dev/null; echo "durci  : code $?"
+# Trivy : le nombre de problèmes graves (HIGH et CRITICAL)
+trivy config -q --severity HIGH,CRITICAL campus-depart.yaml | grep "^Failures"
 ```
 
 <details class="example" markdown>
 <summary><strong>Résultat attendu (extrait)</strong></summary>
 
 ```text
-Deployment/campus-backend.campus	0
+{"object":"Deployment/campus-backend.campus","score":0}
+…   (une ligne par Deployment)
 Passed checks: 219, Failed checks: 57, Skipped checks: 0
-      3 Check: CKV_K8S_43: "Image should use digest"
-      3 Check: CKV_K8S_23: "Minimize the admission of root containers"
+Check: CKV_K8S_23: "Minimize the admission of root containers"
+Check: CKV_K8S_23: "Minimize the admission of root containers"
+Check: CKV_K8S_23: "Minimize the admission of root containers"
 Failures: 9 (HIGH: 9, CRITICAL: 0)
-…
-Passed with a score of 14 points
-départ : code 1
-durci  : code 0
 ```
 
 </details>
+
+**Résumé :** vous regardez le réglage de sécurité du backend durci, puis sa note kubesec.
+
+**Terminal `lab`**
+
+```bash
+# Le bloc de sécurité du conteneur backend durci
+grep -B 4 -A 3 "allowPrivilegeEscalation" manifests/campus-backend-durci.yaml
+
+# Sa note kubesec
+kubesec scan manifests/campus-backend-durci.yaml | jq -c '.[] | {object, score}' | grep Deployment
+```
+
+Résultat attendu : `runAsNonRoot: true`, `readOnlyRootFilesystem: true`, `drop: ["ALL"]`…, puis `"score":14` (le départ avait `0`).
+
+**Résumé :** un scan devient une **barrière** grâce à son code de retour : `0` = le pipeline passe, `1` = il s'arrête. Le rapport est jeté (`> /dev/null`) : seul le code compte.
+
+**Terminal `lab`**
+
+```bash
+# Barrière Trivy sur le Campus de départ
+trivy config -q --severity HIGH,CRITICAL --exit-code 1 campus-depart.yaml > /dev/null
+
+# Affiche le code de retour de la commande précédente
+echo $?
+
+# Barrière Trivy sur le backend durci
+trivy config -q --severity HIGH,CRITICAL --exit-code 1 manifests/campus-backend-durci.yaml > /dev/null
+
+# Affiche le code de retour de la commande précédente
+echo $?
+```
+
+Résultat attendu : `1` pour le départ (refusé), puis `0` pour le backend durci (accepté).
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -115,28 +149,36 @@ durci  : code 0
 
 ## Exercice 2 : Analyser le chart Helm (15 min)
 
-<div class="admonition abstract" markdown>
-<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
-
-* On scanne le **rendu** du chart (`helm template`) : c'est ce qui sera vraiment déployé.
-* « Aucune alerte » ne veut pas dire « aucun problème » : un mot de passe banal passe sous le radar des scanners.
-
-</div>
+**Résumé :** on scanne le **rendu** du chart (`helm template`) : c'est ce qui sera vraiment déployé.
 
 **Terminal `lab`**
 
 ```bash
-# Le rendu du chart, puis son scan
+# Produit le rendu du chart dans rendu.yaml
 helm template campus ./campus-chart -n campus > rendu.yaml
+
+# Compte les objets Kubernetes du rendu
 grep -c "^kind:" rendu.yaml
+
+# Trivy : le nombre de problèmes graves du rendu
 trivy config -q --severity HIGH,CRITICAL rendu.yaml | grep "^Failures"
-# Les scanners cherchent-ils les secrets ?
-trivy fs -q --scanners secret ./campus-chart; echo "Trivy secrets : code $?"
-# Votre recherche à vous
+```
+
+Résultat attendu : `9` objets, puis `Failures: 9 (HIGH: 9, CRITICAL: 0)`.
+
+**Résumé :** « aucune alerte » ne veut pas dire « aucun problème ». Vous cherchez un secret avec Trivy, puis à la main.
+
+**Terminal `lab`**
+
+```bash
+# Trivy cherche des secrets dans le chart
+trivy fs -q --scanners secret ./campus-chart
+
+# Votre recherche à vous : le mot « password » dans les valeurs du chart
 grep -n -i "password" ./campus-chart/values.yaml
 ```
 
-Résultat attendu : `9` objets, `Failures: 9 (HIGH: 9…)`, Trivy ne trouve **aucun** secret, et `grep` trouve `password: campus_secure_password`. Les scanners repèrent les clés au format connu (AWS, GitHub…), pas un mot de passe ordinaire.
+Résultat attendu : Trivy n'affiche **rien**, mais `grep` trouve `password: campus_secure_password`. Les scanners repèrent les clés au format connu (AWS, GitHub…), pas un mot de passe ordinaire.
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -150,37 +192,42 @@ Résultat attendu : `9` objets, `Failures: 9 (HIGH: 9…)`, Trivy ne trouve **au
 
 ## Exercice 3 : Lire et corriger le Terraform de l'hébergement (18 min)
 
-<div class="admonition abstract" markdown>
-<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
-
-* Un fichier Terraform se lit sans connaître Terraform : on y cherche des **ports ouverts**, des **disques non chiffrés**, des **accès publics**.
-* Une exception s'écrit **à l'endroit exact**, avec sa raison et sa date de revue.
-
-</div>
-
-**À faire :** lisez le fichier et notez ce qui vous choque, **avant** de scanner. Quatre blocs : le pare-feu, le rôle IAM, la machine, le bucket des sauvegardes.
+**Résumé :** vous lisez le fichier **avant** de le scanner, et vous notez ce qui vous choque. Cherchez des **ports ouverts**, des **disques non chiffrés**, des **accès publics**. Quatre blocs : le pare-feu, le rôle IAM, la machine, le bucket des sauvegardes.
 
 **Terminal `lab`**
 
 ```bash
-# Le fichier, avec les numéros de ligne (Espace pour avancer, q pour quitter)
+# Affiche le fichier avec les numéros de ligne (Espace pour avancer, q pour quitter)
 less -N terraform/main.tf
-# Le scan : problèmes graves et ligne concernée
-trivy config -q --severity HIGH,CRITICAL terraform/ | grep -E "^(Failures|AWS| main)"
+
+# Trivy : le nombre de problèmes graves
+trivy config -q --severity HIGH,CRITICAL terraform/ | grep "^Failures"
+
+# Trivy : la liste des règles AWS en échec
+trivy config -q --severity HIGH,CRITICAL terraform/ | grep "^AWS"
 ```
 
-**À faire :** comparez avec la version corrigée, puis scannez-la.
+Résultat attendu : `Failures: 10 (HIGH: 9, CRITICAL: 1)`, puis la liste des règles, dont `AWS-0104` (sortie vers Internet).
+
+**Résumé :** vous comparez avec la version corrigée, puis vous la passez à la barrière.
 
 **Terminal `lab`**
 
 ```bash
 # Ce qui a changé, ligne à ligne
 diff terraform/main.tf terraform-corrige/main.tf
+
 # Le fichier ajouté : adresse de l'équipe, clé de chiffrement, historique des sauvegardes
 cat terraform-corrige/complements.tf
-# La barrière sur la version corrigée
-trivy config -q --severity HIGH,CRITICAL --exit-code 1 terraform-corrige/ >/dev/null; echo "code retour : $?"
+
+# Barrière Trivy sur la version corrigée
+trivy config -q --severity HIGH,CRITICAL --exit-code 1 terraform-corrige/ > /dev/null
+
+# Affiche le code de retour de la commande précédente
+echo $?
 ```
+
+Résultat attendu : `0` : la version corrigée passe la barrière.
 
 | Correction | Le risque évité |
 | :--- | :--- |
@@ -190,21 +237,83 @@ trivy config -q --severity HIGH,CRITICAL --exit-code 1 terraform-corrige/ >/dev/
 | accès public bloqué, ACL `public-read` supprimée | les sauvegardes de la base sont publiques |
 | `#trivy:ignore:AWS-0104` + raison + date | la sortie vers Internet est **acceptée par écrit**, pour cette règle et à cet endroit seulement |
 
-Résultat attendu : `Failures: 10 (HIGH: 9, CRITICAL: 1)` sur le fichier d'origine, puis `code retour : 0` sur la version corrigée.
-
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
-1. Vos serveurs k3s n'ont peut-être pas de Terraform. Posez quand même les quatre questions : quels ports répondent depuis Internet ? Disques chiffrés ? Pods qui joignent `169.254.169.254` ? Qui lit les sauvegardes ?
+1. Sur vos serveurs k3s, même sans Terraform : quels ports répondent depuis Internet ? Les disques sont-ils chiffrés ? Qui lit les sauvegardes ?
 2. Pourquoi un `.trivyignore` global ou `--exit-code 0` sont-ils de mauvaises façons d'ignorer une règle ?
 
 </div>
 
 ---
 
-## Exercice 4 : Où placer la barrière (5 min)
+## Exercice 4 : Comparer avec SonarQube (10 min)
 
-Dans Bitbucket Pipelines, ces scans deviennent un step qui échoue au premier problème grave. Vous l'écrirez à l'Atelier 12.
+SonarQube tourne sur l'**usine partagée** de la session, comme un serveur d'entreprise : chacun y envoie son analyse et retrouve son projet sur un tableau de bord.
+
+**Résumé :** dans le navigateur de votre PC, vous vous connectez à SonarQube et créez votre **jeton** personnel.
+
+**Navigateur (PC)**
+
+1. Ouvrez <https://sonar.3-228-71-236.sslip.io> et connectez-vous avec votre identifiant (votre prénom) et le mot de passe reçu.
+2. En haut à droite : votre avatar → **My Account** → onglet **Security**.
+3. **Generate Tokens** : nom `atelier09`, type **Global Analysis Token**, expiration **30 days** → **Generate**.
+4. Copiez le jeton (`sqa_…`). Il ne s'affichera plus : ne le collez nulle part ailleurs que dans la commande suivante.
+
+**Résumé :** sur `lab`, vous saisissez le jeton sans l'afficher, puis vous lancez l'analyse du dossier (manifests, chart, Terraform).
+
+**Terminal `lab`**
+
+```bash
+# Saisit le jeton sans l'afficher : collez-le, puis Entrée
+read -rs SONAR_TOKEN
+
+# Le rend lisible par le script
+export SONAR_TOKEN
+
+# Affiche le script d'analyse (il lance sonar-scanner dans un conteneur)
+cat analyse-sonar.sh
+
+# Lance l'analyse (remplacez <prenom> par votre identifiant SonarQube)
+bash analyse-sonar.sh <prenom>
+```
+
+Résultat attendu : `ANALYSIS SUCCESSFUL`, puis `EXECUTION SUCCESS` et l'adresse de votre tableau de bord.
+
+**Résumé :** dans le navigateur, vous ouvrez votre projet `campus-iac-<prenom>` et comparez avec Checkov et Trivy.
+
+**Navigateur (PC)**
+
+1. Ouvrez l'adresse affichée, puis l'onglet **Issues** : environ **33 problèmes**.
+2. À gauche, filtrez **Software Quality → Security** (environ 20 problèmes).
+3. Toujours à gauche, ouvrez **Directory** et comparez `campus-depart.yaml`, `terraform` et `terraform-corrige`.
+
+<details class="example" markdown>
+<summary><strong>Résultat attendu (mesuré)</strong></summary>
+
+| Fichier | Ce que SonarQube signale |
+| :--- | :--- |
+| `campus-depart.yaml` | jeton de compte de service monté sans RBAC (×3), limites et réservations de mémoire, de CPU et de stockage absentes |
+| `terraform/` | SSH ouvert à tout Internet (S6321), accès public au bucket non bloqué (S6281), bucket sans HTTPS obligatoire, journalisation désactivée, accès réseau public |
+| `terraform-corrige/` | **encore 3 problèmes**, alors que la barrière Trivy y renvoyait `0` |
+
+SonarQube **ne signale pas** le conteneur en root ni `allowPrivilegeEscalation` : Trivy et Checkov, si.
+
+</details>
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Citez un problème trouvé par SonarQube **et** par Trivy, puis un problème trouvé par un seul des deux. Que concluez-vous sur le choix d'un seul outil ?
+2. Qu'apporte un serveur partagé (historique, tableau de bord, *Quality Gate*) par rapport à un scan lancé à la main ?
+
+</div>
+
+---
+
+## Exercice 5 : Où placer la barrière (5 min)
+
+**Résumé :** dans Bitbucket Pipelines, ces scans deviennent une étape qui échoue au premier problème grave. Lisez-la : vous l'écrirez à l'Atelier 13.
 
 ```yaml
 - step:
@@ -227,24 +336,36 @@ Dans Bitbucket Pipelines, ces scans deviennent un step qui échoue au premier pr
 ## À retenir
 
 * Manifests, charts et Terraform se **scannent comme du code**, avant le déploiement.
-* On scanne le **rendu** d'un chart ; les scanners ne trouvent pas tout (mot de passe banal, ports ouverts « voulus »).
-* Une barrière ne vaut que par son **code de retour** ; une exception vise **une règle, à un endroit**, avec une raison et une date.
+* On scanne le **rendu** d'un chart. Les scanners ne trouvent pas tout (mot de passe banal, ports ouverts « voulus »).
+* Une barrière ne vaut que par son **code de retour**. Une exception vise **une règle, à un endroit**, avec une raison et une date.
 
 ---
 
 ## Critères de Validation (Checklist)
 
-- [ ] Vous avez comparé les notes et résultats des trois outils sur le Campus de départ.
+- [ ] Vous avez comparé les réponses des trois outils sur le Campus de départ.
 - [ ] La barrière Trivy renvoie `1` sur le départ et `0` sur le backend durci.
 - [ ] Vous avez trouvé le mot de passe du chart, que les scanners n'ont pas vu.
 - [ ] La barrière renvoie `0` sur le Terraform corrigé, avec **une** exception justifiée.
+- [ ] Votre projet `campus-iac-<prenom>` apparaît dans SonarQube, avec des problèmes IaC.
 
 ---
 
 ## Nettoyage
 
+**Résumé :** vous supprimez le dossier de l'atelier.
+
 **Terminal `lab`**
 
 ```bash
-cd ~ && rm -rf ~/atelier09
+# Revient au dossier personnel
+cd ~
+
+# Supprime le dossier de l'atelier
+rm -rf ~/atelier09
+
+# Oublie le jeton SonarQube
+unset SONAR_TOKEN
 ```
+
+Le jeton expire seul après 30 jours ; vous pouvez aussi le révoquer dans **My Account → Security**.

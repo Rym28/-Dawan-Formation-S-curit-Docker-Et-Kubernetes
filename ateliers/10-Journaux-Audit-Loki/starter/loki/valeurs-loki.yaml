@@ -1,4 +1,4 @@
-# Valeurs du chart grafana/loki-stack 2.10.3 (ateliers 10 et 11)
+# Valeurs du chart grafana/loki-stack 2.10.3 (ateliers 10 et 12)
 grafana:
   enabled: false        # on interroge Loki par son API ; vous avez déjà Grafana chez vous
 

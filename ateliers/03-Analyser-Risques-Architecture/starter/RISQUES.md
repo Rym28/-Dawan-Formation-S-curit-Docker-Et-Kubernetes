@@ -1,6 +1,6 @@
 # Analyse des risques : Campus Summer Portal (Université Horizon)
 
-> Livrable de l'atelier 03 (fil rouge du Module 1). Il sera repris à l'atelier 13 pour construire le plan de durcissement.
+> Livrable de l'atelier 03 (fil rouge du Module 1). Il sera repris à l'atelier 14 pour construire le plan de durcissement.
 
 | Champ | Valeur |
 | :--- | :--- |
@@ -36,11 +36,11 @@ Vecteurs : **V1** images · **V2** permissions excessives · **V3** isolation et
 
 ## 3. Les trois risques à traiter en premier
 
-| Rang | N° | Pourquoi d'abord | Première mesure (une phrase) |
-| :---: | :---: | :--- | :--- |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+| Rang | N° | Pourquoi d'abord | Première mesure (une phrase) | Référentiel (ex. CIS Docker 4.1) |
+| :---: | :---: | :--- | :--- | :--- |
+| 1 | | | | |
+| 2 | | | | |
+| 3 | | | | |
 
 ## 4. Face à un robot d'attaque piloté par IA
 

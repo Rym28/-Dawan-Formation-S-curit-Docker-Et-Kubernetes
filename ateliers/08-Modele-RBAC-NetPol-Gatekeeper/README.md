@@ -5,14 +5,18 @@
 * **Appliquer** ce modèle, puis le **prouver** par un script de 14 contrôles.
 * **Imposer** vos propres règles à l'entrée du cluster avec le contrôleur d'admission Gatekeeper, et **déployer** une règle sans casser la production.
 
-> Programme Dawan CYB102776-F : Module 3 « Renforcer la sécurité d'un cluster Kubernetes » · **Atelier fil rouge du module** · Objectif 2 · Durée : 70 min
+> **Programme Dawan CYB102776-F, module 3** « Renforcer la sécurité d'un cluster Kubernetes » · **atelier fil rouge du module** · Durée : 70 min
+>
+> Points traités : modèle de RBAC et de Network Policies d'entreprise · règles imposées par un contrôleur d'admission (Gatekeeper).
 
 <div class="admonition note" markdown>
-<p class="admonition-title"><strong>Prérequis et modalités</strong></p>
+<p class="admonition-title"><strong>Comment travailler</strong></p>
 
-* **Environnement :** votre machine `lab`, ouverte avec `ssh lab`.
-* **Livrable :** `~/livrables/MODELE-RBAC-NETPOL.md`.
-* **Tout est donné :** les fichiers du modèle (`manifests/`) et les règles Gatekeeper (`manifests/gatekeeper/`). Votre travail : les lire, remplir le livrable, le justifier et l'adapter à votre cluster.
+* Ouvrez un terminal sur votre machine : `ssh lab` (Atelier 00).
+* **Tout est donné.** Copiez les commandes **une par une**, dans l'ordre. Chaque commande est précédée d'un commentaire `#` qui dit ce qu'elle fait.
+* Chaque bloc commence par un **Résumé** : lisez-le avant de taper.
+* Comparez avec le **Résultat attendu**, puis répondez aux questions.
+* **Livrable :** `~/livrables/MODELE-RBAC-NETPOL.md`. Votre travail : lire les fichiers du modèle, remplir le livrable et le justifier.
 
 </div>
 
@@ -20,7 +24,7 @@
 
 ## Contexte Métier
 
-L'Université Horizon passe à un **cluster partagé** : une recette, une production, une supervision. Cinq profils y travaillent. La direction demande un modèle écrit, appliqué et vérifiable : qui a le droit de faire quoi, et quels flux réseau sont permis. Et elle veut une garantie de plus : qu'aucune image `latest` n'entre plus jamais en production, même par erreur.
+L'Université Horizon passe à un **cluster partagé** : une recette, une production, une supervision. Cinq profils y travaillent. La direction veut un modèle écrit, appliqué et vérifiable : qui a le droit de faire quoi, et quels flux réseau sont permis. Elle veut aussi qu'aucune image `latest` n'entre plus en production, même par erreur.
 
 | Persona | Compte de test | Doit pouvoir | Ne doit **pas** pouvoir |
 | :--- | :--- | :--- | :--- |
@@ -39,17 +43,34 @@ L'Université Horizon passe à un **cluster partagé** : une recette, une produc
 
 ## Étape 0 : Préparer le cluster partagé (5 min)
 
+**Résumé :** vous créez le cluster partagé (namespaces et comptes, **sans aucun droit**), puis vous copiez le modèle de livrable.
+
 **Terminal `lab`**
 
 ```bash
+# Se place dans le dossier de l'atelier
 cd ~/formation/ateliers/08-Modele-RBAC-NetPol-Gatekeeper
-# Crée campus-recette, campus-prod, monitoring et les comptes des personas, SANS AUCUN DROIT
+
+# Crée campus-recette, campus-prod, monitoring et les comptes des personas
 bash scripts/preparer-cluster.sh
-# Copie le modèle de livrable
-mkdir -p ~/livrables && cp --update=none starter/MODELE-RBAC-NETPOL.md ~/livrables/
-# Point de départ : le script de vérification échoue presque partout
+
+# Crée le dossier des livrables (s'il n'existe pas)
+mkdir -p ~/livrables
+
+# Copie le modèle de livrable (sans écraser un livrable déjà commencé)
+cp --update=none starter/MODELE-RBAC-NETPOL.md ~/livrables/
+```
+
+**Résumé :** vous lancez le script de vérification pour voir le point de départ.
+
+**Terminal `lab`**
+
+```bash
+# Lance les 14 contrôles et affiche les 3 dernières lignes
 bash scripts/verifier-modele.sh | tail -3
 ```
+
+Résultat attendu : un score bas (`Score : …/14`) : aucun droit, aucun flux n'est encore posé.
 
 ---
 
@@ -63,20 +84,25 @@ bash scripts/verifier-modele.sh | tail -3
 
 </div>
 
-**À faire :** lisez les fichiers du modèle, puis remplissez les parties 2, 3 et 4 du livrable (`micro ~/livrables/MODELE-RBAC-NETPOL.md`).
+**Résumé :** vous lisez les trois fichiers du modèle et un rôle prédéfini.
 
 **Terminal `lab`**
 
 ```bash
-# Les droits : un bloc par persona, commenté
+# Affiche les droits : un bloc commenté par persona
 cat manifests/rbac.yaml
-# Les flux d'un environnement (appliqué deux fois : recette et production)
+
+# Affiche les flux d'un environnement (servira en recette et en production)
 cat manifests/netpol-campus.yaml
-# Le profil Pod Security par namespace
+
+# Affiche le profil Pod Security de chaque namespace
 cat manifests/namespaces.yaml
-# Ce que contiennent les rôles prédéfinis view et edit (extrait)
+
+# Affiche le début du rôle prédéfini view
 kubectl describe clusterrole view | head -20
 ```
+
+**À faire :** remplissez les parties 2, 3 et 4 du livrable : `micro ~/livrables/MODELE-RBAC-NETPOL.md`.
 
 | Pour remplir… | Cherchez dans les fichiers… |
 | :--- | :--- |
@@ -88,44 +114,68 @@ kubectl describe clusterrole view | head -20
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Le rôle prédéfini `view` ne donne pas accès aux Secrets, mais `edit` si. Qui a `edit`, et où ? Est-ce acceptable ?
-2. Pourquoi l'astreinte a-t-elle un rôle écrit sur mesure (`redemarrage`) plutôt que `edit` ?
+2. Pourquoi l'astreinte a-t-elle un rôle sur mesure (`redemarrage`) plutôt que `edit` ?
 
 </div>
 
 ---
 
-## Exercice 2 : Appliquer le modèle et le prouver (20 min)
+## Exercice 2 : Appliquer le modèle et le prouver (15 min)
 
-**À faire :** appliquez le modèle, d'abord en simulation.
+**Résumé :** vous appliquez les droits et les profils PSA, d'abord en simulation.
 
 **Terminal `lab`**
 
 ```bash
-# Simulation côté serveur, puis application : droits et profils PSA
+# Simulation côté serveur : rien n'est modifié, les erreurs s'affichent
 kubectl apply --dry-run=server -f manifests/rbac.yaml -f manifests/namespaces.yaml
+
+# Application réelle
 kubectl apply -f manifests/rbac.yaml -f manifests/namespaces.yaml
-# Les flux : en recette d'abord, puis en production
-kubectl -n campus-recette apply -f manifests/netpol-campus.yaml
-kubectl -n campus-prod apply -f manifests/netpol-campus.yaml
+```
+
+**Résumé :** vous appliquez les flux réseau : en recette, en production, puis pour la supervision.
+
+**Terminal `lab`**
+
+```bash
+# Flux du Campus en recette
+kubectl apply -n campus-recette -f manifests/netpol-campus.yaml
+
+# Les mêmes flux en production
+kubectl apply -n campus-prod -f manifests/netpol-campus.yaml
+
+# Flux de la supervision (Prometheus)
 kubectl apply -f manifests/netpol-monitoring.yaml
 ```
 
-**À faire :** posez vous-même quelques questions à RBAC, puis lancez le script de vérification.
+**Résumé :** vous posez trois questions à RBAC avec `kubectl auth can-i`, en vous faisant passer pour un compte (`--as`).
 
 **Terminal `lab`**
 
 ```bash
-P=system:serviceaccount
-# Le développeur lit-il les Secrets de production ? L'astreinte peut-elle ouvrir un shell ?
-kubectl auth can-i get secrets -n campus-prod --as=$P:personas:developpeur
-kubectl auth can-i create pods/exec -n campus-prod --as=$P:personas:astreinte
-# Le runner de recette peut-il toucher à la production ?
-kubectl auth can-i patch deployments -n campus-prod --as=$P:campus-recette:runner-bitbucket
-# Les 14 contrôles : droits, flux réseau et profils
+# Le développeur peut-il lire les Secrets de production ?
+kubectl auth can-i get secrets -n campus-prod --as=system:serviceaccount:personas:developpeur
+
+# L'astreinte peut-elle ouvrir un shell dans un pod de production ?
+kubectl auth can-i create pods/exec -n campus-prod --as=system:serviceaccount:personas:astreinte
+
+# Le runner de recette peut-il modifier un Deployment de production ?
+kubectl auth can-i patch deployments -n campus-prod --as=system:serviceaccount:campus-recette:runner-bitbucket
+```
+
+Résultat attendu : `no` trois fois.
+
+**Résumé :** vous relancez les 14 contrôles : droits, flux réseau et profils.
+
+**Terminal `lab`**
+
+```bash
+# Lance les 14 contrôles
 bash scripts/verifier-modele.sh
 ```
 
-Résultat attendu : `no` trois fois, puis `14/14`.
+Résultat attendu : `Score : 14/14`.
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
@@ -137,79 +187,168 @@ Résultat attendu : `no` trois fois, puis `14/14`.
 
 ---
 
-## Exercice 3 : Imposer vos règles avec Gatekeeper (25 min)
+## Exercice 3 : Interdire l'image `latest` avec Gatekeeper (15 min)
 
 <div class="admonition abstract" markdown>
 <p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
 
 * Pod Security ne sait pas tout exiger : il accepte une image `latest` ou un pod sans limites. Gatekeeper ajoute **vos** règles.
-* Une nouvelle règle se déploie en trois temps : **`dryrun`** (mesurer), **`warn`** (prévenir), **`deny`** (bloquer).
+* Une règle = un **modèle** (`ConstraintTemplate`, la logique en Rego) + une **contrainte** (où et comment l'appliquer).
 
 </div>
 
-**À faire :** installez Gatekeeper (une réplique, nœud unique) et exemptez les namespaces système.
+**Résumé :** vous installez Gatekeeper avec Helm (une seule copie, nœud unique), puis vous exemptez les namespaces système.
 
 **Terminal `lab`**
 
 ```bash
-helm repo add gatekeeper https://open-policy-agent.github.io/gatekeeper/charts && helm repo update gatekeeper
-helm install gatekeeper gatekeeper/gatekeeper -n gatekeeper-system --create-namespace \
-  --version 3.20.1 --set replicas=1 --set auditInterval=30
-kubectl -n gatekeeper-system rollout status deploy/gatekeeper-controller-manager --timeout=180s
-G=manifests/gatekeeper
-kubectl apply -f $G/config-exemptions.yaml
+# Ajoute le dépôt Helm de Gatekeeper
+helm repo add gatekeeper https://open-policy-agent.github.io/gatekeeper/charts
+
+# Met à jour la liste des versions de ce dépôt
+helm repo update gatekeeper
+
+# Installe Gatekeeper 3.20.1 : une copie, audit toutes les 30 secondes
+helm install gatekeeper gatekeeper/gatekeeper -n gatekeeper-system --create-namespace --version 3.20.1 --set replicas=1 --set auditInterval=30
+
+# Attend que Gatekeeper soit prêt
+kubectl rollout status deploy/gatekeeper-controller-manager -n gatekeeper-system --timeout=180s
+
+# Exempte kube-system et gatekeeper-system
+kubectl apply -f manifests/gatekeeper/config-exemptions.yaml
 ```
 
-**À faire :** règle 1, interdire `latest` et l'absence de tag. Lisez sa logique, appliquez-la en `deny`, puis testez.
+**Résumé :** vous lisez la règle « tag obligatoire », vous l'installez, puis vous l'activez en mode `deny` (bloquer).
 
 **Terminal `lab`**
 
 ```bash
-# La règle, écrite en Rego, et la contrainte qui l'active
-cat $G/template-tag-obligatoire.yaml
-kubectl apply -f $G/template-tag-obligatoire.yaml
-until kubectl get crd campustagobligatoire.constraints.gatekeeper.sh >/dev/null 2>&1; do sleep 2; done
-kubectl apply -f $G/contrainte-tag-obligatoire.yaml
-# Tests, en simulation : latest refusé, sans tag refusé, tag explicite accepté
-kubectl -n campus-prod run t1 --image=nginx:latest --dry-run=server
-kubectl -n campus-prod run t2 --image=nginx --dry-run=server
-kubectl -n campus-prod run t3 --image=nginx:1.27-alpine --dry-run=server
+# Affiche la règle, écrite en Rego (commentée)
+cat manifests/gatekeeper/template-tag-obligatoire.yaml
+
+# Installe la règle
+kubectl apply -f manifests/gatekeeper/template-tag-obligatoire.yaml
+
+# Attend que Gatekeeper crée le nouveau type d'objet CampusTagObligatoire
+kubectl wait --for=create crd/campustagobligatoire.constraints.gatekeeper.sh --timeout=60s
+
+# Active la règle sur campus-prod
+kubectl apply -f manifests/gatekeeper/contrainte-tag-obligatoire.yaml
+```
+
+Si la dernière commande affiche `no matches for kind`, attendez 5 secondes et relancez-la.
+
+**Résumé :** vous testez trois images, en simulation (`--dry-run=server`) : rien n'est créé.
+
+**Terminal `lab`**
+
+```bash
+# Image en latest : refusée
+kubectl run t1 -n campus-prod --image=nginx:latest --dry-run=server
+
+# Image sans tag : refusée
+kubectl run t2 -n campus-prod --image=nginx --dry-run=server
+
+# Image avec un tag explicite : acceptée
+kubectl run t3 -n campus-prod --image=nginx:1.27-alpine --dry-run=server
 ```
 
 Résultat attendu : `denied the request: [tag-obligatoire] … le tag 'latest' est interdit`, puis `… n'a pas de tag`, puis `pod/t3 created (server dry run)`.
 
-**À faire :** règle 2, `requests` et `limits` obligatoires. Elle casserait le Campus de départ : déployez-la en `dryrun`, lisez l'audit, puis passez en `warn`.
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Quelle règle Gatekeeper ajouteriez-vous en premier dans votre cluster ? (registres autorisés, labels obligatoires, pas de `hostPath`…)
+
+</div>
+
+---
+
+## Exercice 4 : Déployer une règle sans casser la production (15 min)
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* Une nouvelle règle se déploie en trois temps : **`dryrun`** (mesurer), **`warn`** (prévenir), **`deny`** (bloquer).
+* La règle 2 exige `requests` et `limits` : le Campus de départ ne les a pas. En `deny`, elle le casserait.
+
+</div>
+
+**Résumé :** vous installez la règle 2 et l'activez en mode `dryrun` : rien n'est bloqué, l'audit compte les objets qui la violent.
 
 **Terminal `lab`**
 
 ```bash
-kubectl apply -f $G/template-ressources-obligatoires.yaml
-until kubectl get crd campusressourcesobligatoires.constraints.gatekeeper.sh >/dev/null 2>&1; do sleep 2; done
-# Mode dryrun : rien n'est bloqué, l'audit compte les objets existants qui violent la règle
-cat $G/contrainte-ressources-obligatoires.yaml
-kubectl apply -f $G/contrainte-ressources-obligatoires.yaml
-sleep 60; kubectl get campusressourcesobligatoires
-# Mode warn : le déploiement passe, avec des avertissements
-kubectl patch campusressourcesobligatoires ressources-obligatoires --type merge -p '{"spec":{"enforcementAction":"warn"}}'
-sleep 10; kubectl -n campus-prod run t4 --image=nginx:1.27-alpine --dry-run=server
+# Installe la règle « ressources obligatoires »
+kubectl apply -f manifests/gatekeeper/template-ressources-obligatoires.yaml
+
+# Attend que Gatekeeper crée le type CampusRessourcesObligatoires
+kubectl wait --for=create crd/campusressourcesobligatoires.constraints.gatekeeper.sh --timeout=60s
+
+# Affiche la contrainte : repérez enforcementAction: dryrun
+cat manifests/gatekeeper/contrainte-ressources-obligatoires.yaml
+
+# Active la contrainte en mode dryrun
+kubectl apply -f manifests/gatekeeper/contrainte-ressources-obligatoires.yaml
 ```
+
+**Résumé :** vous attendez un passage de l'audit, puis vous lisez le nombre de violations.
+
+**Terminal `lab`**
+
+```bash
+# Attend 60 secondes (l'audit passe toutes les 30 secondes)
+sleep 60
+
+# Affiche la contrainte : colonne TOTAL-VIOLATIONS
+kubectl get campusressourcesobligatoires
+```
+
+Résultat attendu : `ressources-obligatoires   dryrun   …` avec un nombre de violations non nul : les objets du Campus de production.
+
+**Résumé :** vous passez la règle en mode `warn`, puis vous testez un pod sans limites : il passe, avec un avertissement.
+
+**Terminal `lab`**
+
+```bash
+# Affiche la différence entre les deux fichiers : seule la ligne enforcementAction change
+diff manifests/gatekeeper/contrainte-ressources-obligatoires.yaml manifests/gatekeeper/contrainte-ressources-obligatoires-warn.yaml
+
+# Passe la contrainte en mode warn
+kubectl apply -f manifests/gatekeeper/contrainte-ressources-obligatoires-warn.yaml
+
+# Attend 10 secondes que Gatekeeper prenne le changement
+sleep 10
+
+# Teste un pod sans requests ni limits, en simulation
+kubectl run t4 -n campus-prod --image=nginx:1.27-alpine --dry-run=server
+```
+
+Résultat attendu : des lignes `Warning: [ressources-obligatoires] …`, puis `pod/t4 created (server dry run)`.
 
 <div class="admonition question" markdown>
 <p class="admonition-title"><strong>À vous de répondre</strong></p>
 
 1. Que serait-il arrivé si la règle 2 avait été posée directement en `deny`, et que le nœud avait redémarré ?
-2. Quelle règle Gatekeeper ajouteriez-vous en premier dans votre cluster ? (registres autorisés, labels obligatoires, pas de `hostPath`…)
+2. Notez les deux règles dans la partie 5 du livrable : laquelle passeriez-vous en `deny`, et quand ?
 
 </div>
 
-**À faire :** notez les deux règles dans la partie 5 du livrable, puis **désinstallez Gatekeeper** : il gênerait les ateliers suivants.
+**Résumé :** vous désinstallez Gatekeeper : il gênerait les ateliers suivants.
 
 **Terminal `lab`**
 
 ```bash
+# Supprime les règles (et leurs contraintes)
 kubectl delete constrainttemplates --all
+
+# Désinstalle Gatekeeper
 helm uninstall gatekeeper -n gatekeeper-system
+
+# Supprime les types d'objets de Gatekeeper
 kubectl delete crd -l gatekeeper.sh/system=yes
+
+# Supprime le namespace de Gatekeeper
 kubectl delete namespace gatekeeper-system
 ```
 
@@ -234,10 +373,14 @@ kubectl delete namespace gatekeeper-system
 
 ## Nettoyage
 
+**Résumé :** vous supprimez le modèle et le cluster partagé (Gatekeeper est déjà désinstallé).
+
 **Terminal `lab`**
 
 ```bash
-# Supprime le modèle et le cluster partagé (Gatekeeper est déjà désinstallé)
+# Supprime les droits du modèle
 kubectl delete -f manifests/rbac.yaml --ignore-not-found
+
+# Supprime les namespaces du cluster partagé
 kubectl delete namespace campus-prod campus-recette monitoring personas --ignore-not-found
 ```

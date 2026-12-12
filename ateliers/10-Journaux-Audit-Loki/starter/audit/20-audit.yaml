@@ -1,9 +1,0 @@
-# /etc/rancher/k3s/config.yaml.d/20-audit.yaml
-# Lu par k3s en plus de config.yaml. Le « + » AJOUTE ces arguments à ceux qui
-# existent déjà, au lieu de les remplacer.
-kube-apiserver-arg+:
-  - "audit-policy-file=/var/lib/rancher/k3s/server/audit-policy.yaml"
-  - "audit-log-path=/var/lib/rancher/k3s/server/logs/audit.log"
-  - "audit-log-maxage=30"      # jours de conservation
-  - "audit-log-maxbackup=10"   # nombre de fichiers archivés
-  - "audit-log-maxsize=100"    # Mo avant rotation
