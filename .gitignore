@@ -8,3 +8,5 @@
 kubeconfig*
 .env
 ~$*
+# Site généré par mkdocs build
+site/

@@ -1,0 +1,113 @@
+# Site des ateliers stagiaires : « Sécuriser Docker et Kubernetes » (Dawan, CYB102776-F)
+#   pip install mkdocs-material mkdocs-same-dir
+#   mkdocs serve      (aperçu local sur http://127.0.0.1:8000)
+#   mkdocs build      (site statique dans site/)
+# Les pages sont les README.md du dépôt, laissés à leur place : le plugin same-dir
+# permet d'utiliser la racine du dépôt comme dossier des pages.
+
+site_name: "Sécuriser Docker et Kubernetes — Ateliers"
+site_description: "Ateliers pratiques de la formation Dawan « Sécuriser Docker et Kubernetes » (CYB102776-F) : k3s, Bitbucket Pipelines, fil rouge Campus Summer Portal."
+site_author: "Rym Regaieg"
+copyright: "Copyright &copy; 2026 Rym Regaieg — formation Dawan CYB102776-F"
+site_url: "https://rym28.github.io/-Dawan-Formation-S-curit-Docker-Et-Kubernetes/"
+repo_url: "https://github.com/Rym28/-Dawan-Formation-S-curit-Docker-Et-Kubernetes"
+repo_name: "Dawan · Sécuriser Docker et Kubernetes"
+edit_uri: ""
+
+docs_dir: .
+site_dir: site
+
+plugins:
+  - same-dir
+  - search:
+      lang: fr
+
+# Seuls les énoncés et leurs images deviennent des pages : le reste (sources du Campus,
+# manifests, scripts) reste dans le dépôt, à copier sur la machine lab.
+exclude_docs: |
+  /site/
+  /campus-app/
+  /ateliers/**/starter/
+  /ateliers/**/manifests/
+  /ateliers/**/scripts/
+  /ateliers/commun/
+  /Lab-0*/*/
+  *.yml
+  *.yaml
+  *.sh
+  *.tf
+  !mkdocs.yml
+
+theme:
+  name: material
+  language: fr
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: deep purple
+      toggle:
+        icon: material/weather-night
+        name: "Passer au mode sombre"
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/weather-sunny
+        name: "Passer au mode clair"
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - md_in_html
+  - attr_list
+  - def_list
+  - tables
+  - toc:
+      permalink: true
+
+nav:
+  - Accueil: README.md
+  - "Jour 1 — Rappels, modules 1 et 2":
+      - "00 · Créer sa machine de lab": ateliers/00-Environnement-k3s/README.md
+      - "01 · Rappels Docker": ateliers/01-Rappels-Docker/README.md
+      - "02 · Rappels Kubernetes sur k3s": ateliers/02-Rappels-Kubernetes-k3s/README.md
+      - "03 · Fil rouge : risques d'une architecture": ateliers/03-Analyser-Risques-Architecture/README.md
+      - "04 · Durcir l'image et l'exécution Docker": ateliers/04-Durcir-Image-Execution-Docker/README.md
+      - "05 · Fil rouge : registre privé et politique d'analyse": ateliers/05-Registre-Prive-Politique-Analyse/README.md
+  - "Jour 2 — Module 3, début du module 4":
+      - "06 · Accès au cluster, RBAC, Secrets": ateliers/06-Acces-Cluster-API-RBAC-Secrets/README.md
+      - "07 · Pods durcis et NetworkPolicies": ateliers/07-Pod-Security-NetworkPolicies/README.md
+      - "08 · Fil rouge : modèle RBAC et Gatekeeper": ateliers/08-Modele-RBAC-NetPol-Gatekeeper/README.md
+      - "09 · Analyse statique": ateliers/09-Analyse-Statique-Manifests-Helm-Terraform/README.md
+      - "10 · Journaux d'audit et Loki": ateliers/10-Journaux-Audit-Loki/README.md
+  - "Jour 3 — Modules 4 et 5":
+      - "11 · Prometheus, Grafana et alertes": ateliers/11-Supervision-Prometheus-Grafana/README.md
+      - "12 · Falco et alertes": ateliers/12-Detection-Falco-Alertes/README.md
+      - "13 · Fil rouge : chaîne Bitbucket Pipelines": ateliers/13-Chaine-Controle-Bitbucket-Pipelines/README.md
+      - "14 · Fil rouge final : plan de durcissement": ateliers/14-Audits-Plan-Durcissement/README.md
+  - "Labs du module 4":
+      - "Lab 01 · Scan statique des manifests": Lab-01-Scan-Statique-Config-K8s/README.md
+      - "Lab 02 · Scan IaC Terraform": Lab-02-Scan-IaC-Terraform/README.md
+      - "Lab 03 · Centralisation des logs (Loki)": Lab-03-Centralisation-Logs-Loki/README.md
+      - "Lab 04 · Prometheus et Grafana": Lab-04-Monitoring-Prometheus-Grafana/README.md
+      - "Lab 05 · Alertes sur comportements anormaux": Lab-05-Alertes-Comportements-Anormaux/README.md
+      - "Lab 06 · Chaîne de contrôle build → production": Lab-06-Chaine-Controle-Build-Production/README.md
