@@ -1,4 +1,3 @@
 # Site des ateliers (mkdocs.yml) : installé automatiquement par Cloudflare Pages
 mkdocs==1.6.1
 mkdocs-material==9.8.2
-mkdocs-same-dir

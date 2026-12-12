@@ -1,0 +1,67 @@
+# Vue d'Ensemble des Travaux Pratiques
+
+<div class="admonition note" markdown>
+<p class="admonition-title"><strong>Un parcours enchaîné</strong></p>
+
+Chaque atelier durcit un peu plus l'application fil rouge **Campus Summer Portal**, de l'image Docker jusqu'au plan de durcissement. Chaque module se termine par un **atelier fil rouge**, dont vous rédigez le livrable.
+
+</div>
+
+<div class="admonition tip" markdown>
+<p class="admonition-title"><strong>Des ateliers indépendants</strong></p>
+
+Chaque atelier commence par une **étape 0** qui remet en place ce dont il a besoin sur votre machine `lab` : vous pouvez reprendre un atelier sans avoir terminé les autres.
+
+</div>
+
+---
+
+## Comment utiliser les encadrés ?
+
+* Les encadrés rouges **« À vous de répondre »** contiennent les questions, reprises en fin d'atelier.
+* Les encadrés **« Indice »** sont repliés : ouvrez-les seulement si vous bloquez.
+* Les encadrés **« Résultat attendu »** montrent ce que votre terminal doit afficher : ouvrez-les après avoir lancé les commandes.
+
+---
+
+## Jour 1
+
+| Atelier | Titre | Notions clés |
+| :---: | :--- | :--- |
+| **[00](00-environnement-k3s.md)** | **Préparer l'environnement** | AWS CloudShell, machine `lab`, k3s par défaut, `ssh lab`, tunnel SSH, arrêt le soir |
+| **[01](01-rappels-docker.md)** | **Rappels Docker** | Processus isolé, namespaces, cgroups, capabilities, couches, socket Docker |
+| **[02](02-rappels-kubernetes-k3s.md)** | **Rappels Kubernetes sur k3s** | Pods, Deployments, Services, Secrets en base64, kubectl, Helm |
+| **[03](03-analyser-risques-architecture.md)** | **Fil rouge : analyser les risques d'une architecture** | Risques prouvés par une commande, CIS, matrice probabilité × impact, `RISQUES.md` |
+| **[04](04-durcir-image-execution-docker.md)** | **Durcir l'image et l'exécution Docker** | Image minimale, multi-stage, non-root, `--read-only`, capabilities, secret dans une couche |
+| **[05](05-registre-prive-politique-analyse.md)** | **Fil rouge : registre privé et politique d'analyse** | Dockerfile du backend durci, registre authentifié, Trivy `--exit-code 1`, `.trivyignore` daté, SBOM |
+
+## Jour 2
+
+| Atelier | Titre | Notions clés |
+| :---: | :--- | :--- |
+| **[06](06-acces-cluster-api-rbac-secrets.md)** | **Accès au cluster, RBAC et Secrets** | Port 6443 et `401`, jeton de ServiceAccount, binding cluster-admin, `auth can-i`, chiffrement des Secrets |
+| **[07](07-pod-security-networkpolicies.md)** | **Pods durcis et NetworkPolicies** | Pod privilégié, Pod Security Admission, `securityContext`, default-deny, règles par labels |
+| **[08](08-modele-rbac-netpol-gatekeeper.md)** | **Fil rouge : modèle RBAC et NetworkPolicies, Gatekeeper** | Recette et production, script de vérification, pas de `latest`, limites obligatoires |
+| **[09](09-analyse-statique-manifests-helm-terraform.md)** | **Analyse statique** | `helm template`, Trivy config, Checkov, Kubesec, Terraform, SonarQube |
+| **[10](10-journaux-audit-loki.md)** | **Journal d'audit et Loki** | Politique d'audit, niveaux Metadata / Request, qui a créé le binding, LogQL |
+
+## Jour 3
+
+| Atelier | Titre | Notions clés |
+| :---: | :--- | :--- |
+| **[11](11-supervision-prometheus-grafana.md)** | **Prometheus, Grafana et alertes** | PodMonitor, métriques HTTP, règle d'alerte (fenêtre, seuil, durée), tableau Grafana |
+| **[12](12-detection-falco-alertes.md)** | **Falco et alertes** | eBPF, règles Falco, règle propre au Campus, Falcosidekick, routage des alertes critiques |
+| **[13](13-chaine-controle-bitbucket-pipelines.md)** | **Fil rouge : chaîne de contrôle Bitbucket Pipelines** | gitleaks, hadolint, Trivy, runner auto-hébergé, restriction de `main`, déploiement par digest |
+| **[14](14-audits-plan-durcissement.md)** | **Fil rouge final : plan de durcissement** | kube-bench (profil k3s), trivy k8s, quick wins, mesure avant / après, J+7 / J+30 / J+90 |
+
+---
+
+## Labs du module 4
+
+Les [Labs 01 à 06](../labs/lab-01-scan-statique-config-k8s.md) sont repris dans les ateliers 09 à 13 : ils restent disponibles pour aller plus loin.
+
+---
+
+## Prérequis techniques
+
+Un navigateur et votre accès AWS Academy Learner Lab suffisent ; PowerShell sur votre PC sert pour les tunnels SSH. Commencez par l'[Atelier 00](00-environnement-k3s.md).

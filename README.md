@@ -43,3 +43,4 @@ Les dossiers `Lab-01` à `Lab-06` (module 4) sont repris dans les ateliers 09 à
 | `ateliers/` | Les 15 ateliers (énoncé `README.md`, fichiers de départ `starter/`, `manifests/`, `scripts/`) et `commun/campus-depart.yaml`, le déploiement **volontairement non sécurisé** du fil rouge |
 | `campus-app/` | Sources de l'application fil rouge : backend, frontend, chart Helm. Ses mots de passe sont des valeurs de démonstration. |
 | `Lab-01` à `Lab-06` | Labs du module 4 |
+| `docs/`, `mkdocs.yml` | Site web des ateliers (MkDocs). `docs/ateliers/` et `docs/labs/` sont des copies, régénérées par `python scripts/synchroniser_docs.py` |
