@@ -2,6 +2,7 @@ site_name: "Sécuriser Docker et Kubernetes (CYB102776-F)"
 site_description: "Ateliers pratiques de la formation Dawan CYB102776-F : Sécuriser Docker et Kubernetes."
 site_author: "Rym Regaieg"
 copyright: "Copyright &copy; 2026 Rym Regaieg"
+site_url: "https://dawan-formation-s-curit-docker-et-kubernetes.pages.dev/"
 repo_url: "https://github.com/Rym28/-Dawan-Formation-S-curit-Docker-Et-Kubernetes"
 repo_name: "Rym28/-Dawan-Formation-S-curit-Docker-Et-Kubernetes"
 
