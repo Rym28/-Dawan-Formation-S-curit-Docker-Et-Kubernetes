@@ -7,7 +7,7 @@ Usage : python scripts/synchroniser_docs.py           # met à jour docs/
         python scripts/synchroniser_docs.py --check   # signale les miroirs périmés, sans rien écrire
 
 Seuls les liens diffèrent : ../NN-Nom/README.md devient nn-nom.md (la page MkDocs).
-Un lien vers un modèle Markdown (starter/NOM.md) devient un bouton de téléchargement :
+Un lien vers un modèle (starter/NOM.md ou starter/NOM.xlsx) devient un bouton de téléchargement :
 le fichier est copié en docs/ateliers/telechargements/NOM.md.txt (MkDocs ne le transforme
 pas en page) et le navigateur l'enregistre sous NOM.md.
 Les énoncés se modifient dans ateliers/, jamais dans docs/.
@@ -39,7 +39,7 @@ def convertir(texte: str) -> str:
     )
 
 
-TELECHARGEMENT = re.compile(r"\]\(starter/([A-Za-z0-9_-]+\.md)\)")
+TELECHARGEMENT = re.compile(r"\]\(starter/([A-Za-z0-9_-]+\.(?:md|xlsx))\)")
 
 
 def modeles(texte: str) -> list[str]:
@@ -47,9 +47,15 @@ def modeles(texte: str) -> list[str]:
     return TELECHARGEMENT.findall(texte)
 
 
+def publie(nom: str) -> str:
+    """Nom du fichier publié : un .md reçoit .txt (sinon MkDocs en ferait une page)."""
+    return nom + ".txt" if nom.endswith(".md") else nom
+
+
 def convertir_telechargements(texte: str) -> str:
     # ](starter/RISQUES.md) -> ](telechargements/RISQUES.md.txt){: download="RISQUES.md" }
-    return TELECHARGEMENT.sub(lambda m: f']](telechargements/{m.group(1)}.txt){{: download="{m.group(1)}" }}'[1:], texte)
+    # ](starter/RISQUES.xlsx) -> ](telechargements/RISQUES.xlsx){: download="RISQUES.xlsx" }
+    return TELECHARGEMENT.sub(lambda m: f'](telechargements/{publie(m.group(1))}){{: download="{m.group(1)}" }}', texte)
 
 
 def main() -> int:
@@ -62,7 +68,7 @@ def main() -> int:
             attendu = convertir_telechargements(convertir(source))
             for nom in modeles(source):
                 modele = readme.parent / "starter" / nom
-                copie = cible_dir / "telechargements" / (nom + ".txt")
+                copie = cible_dir / "telechargements" / publie(nom)
                 if not copie.exists() or copie.read_bytes() != modele.read_bytes():
                     perimes.append(copie.relative_to(RACINE).as_posix())
                     if not verifier:
