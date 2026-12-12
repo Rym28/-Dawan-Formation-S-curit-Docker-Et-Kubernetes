@@ -19,6 +19,13 @@
 
 </div>
 
+<details class="tip" markdown>
+<summary><strong>Repartir de zéro</strong></summary>
+
+Vous êtes perdu, ou un fichier est trop abîmé ? Lancez les commandes de la section **Nettoyage** (en fin d'énoncé), puis reprenez à l'**Étape 0**. Les fichiers d'origine restent intacts dans `~/formation/ateliers/01-Rappels-Docker/` : l'Étape 0 recrée votre copie de travail telle qu'au départ. Le dossier `~/livrables` n'est jamais supprimé.
+
+</details>
+
 ---
 
 ## Contexte Métier
@@ -86,7 +93,7 @@ docker logs ___ 3 ping
 
 * Sans option, `docker run` garde votre terminal attaché au conteneur. Une option d'**une lettre** le détache et le laisse tourner en arrière-plan.
 * `docker ps` ne montre que les conteneurs qui tournent. Une option d'une lettre, l'initiale de *all* (tous), montre aussi les arrêtés.
-* Pour ne lire que la **fin** d'un journal, l'option porte le nom anglais de la queue, suivi du nombre de lignes.
+* Pour ne lire que la **fin** d'un journal, l'option porte le même nom que la commande Linux qui affiche la fin d'un fichier (`t…`), avec deux tirets devant, puis le nombre de lignes.
 
 </details>
 
