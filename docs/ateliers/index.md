@@ -42,6 +42,7 @@ Chaque atelier commence par une **étape 0** qui remet en place ce dont il a bes
 | Atelier | Titre | Notions clés |
 | :---: | :--- | :--- |
 | **[06](06-acces-cluster-api-rbac-secrets.md)** | **Accès au cluster, RBAC et Secrets** | Port 6443 et `401`, jeton de ServiceAccount, binding cluster-admin, `auth can-i`, chiffrement des Secrets |
+| [06bis](06bis-acces-cluster-api-rbac-secrets.md) | Même atelier, **version mission** : enquêtes de l'auditeur, correction validée par des tests, droits prouvés | Vous trouvez vous-même les commandes clés |
 | **[07](07-pod-security-networkpolicies.md)** | **Pods durcis et NetworkPolicies** | Pod privilégié, Pod Security Admission, `securityContext`, default-deny, règles par labels |
 | **[08](08-modele-rbac-netpol-gatekeeper.md)** | **Fil rouge : modèle RBAC et NetworkPolicies, Gatekeeper** | Recette et production, script de vérification, pas de `latest`, limites obligatoires |
 | **[09](09-analyse-statique-manifests-helm-terraform.md)** | **Analyse statique** | `helm template`, Trivy config, Checkov, Kubesec, Terraform, SonarQube |
