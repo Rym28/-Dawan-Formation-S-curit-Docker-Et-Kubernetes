@@ -56,11 +56,6 @@ Chaque atelier commence par une **étape 0** qui remet en place ce dont il a bes
 
 ---
 
-## Labs du module 4
-
-Les [Labs 01 à 06](../labs/lab-01-scan-statique-config-k8s.md) sont repris dans les ateliers 09 à 13 : ils restent disponibles pour aller plus loin.
-
----
 
 ## Prérequis techniques
 

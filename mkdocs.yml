@@ -6,8 +6,8 @@ site_url: "https://dawan-formation-s-curit-docker-et-kubernetes.pages.dev/"
 repo_url: "https://github.com/Rym28/-Dawan-Formation-S-curit-Docker-Et-Kubernetes"
 repo_name: "Rym28/-Dawan-Formation-S-curit-Docker-Et-Kubernetes"
 
-# Les pages de docs/ateliers/ et docs/labs/ sont des miroirs : on modifie les README.md
-# de ateliers/ et Lab-0N/, puis : python scripts/synchroniser_docs.py
+# Les pages de docs/ateliers/ sont des miroirs : on modifie les README.md
+# de ateliers/, puis : python scripts/synchroniser_docs.py
 # Cloudflare Pages : build « python scripts/synchroniser_docs.py && mkdocs build », sortie « site »
 
 theme:
@@ -97,10 +97,3 @@ nav:
           - "Atelier 12 : Falco et alertes": ateliers/12-detection-falco-alertes.md
           - "Atelier 13 : Chaîne de contrôle Bitbucket Pipelines": ateliers/13-chaine-controle-bitbucket-pipelines.md
           - "Atelier 14 : Plan de durcissement": ateliers/14-audits-plan-durcissement.md
-  - Labs du Module 4:
-      - "Lab 01 : Scan statique des manifests": labs/lab-01-scan-statique-config-k8s.md
-      - "Lab 02 : Scan IaC Terraform": labs/lab-02-scan-iac-terraform.md
-      - "Lab 03 : Centralisation des logs avec Loki": labs/lab-03-centralisation-logs-loki.md
-      - "Lab 04 : Prometheus et Grafana": labs/lab-04-monitoring-prometheus-grafana.md
-      - "Lab 05 : Alertes sur comportements anormaux": labs/lab-05-alertes-comportements-anormaux.md
-      - "Lab 06 : Chaîne de contrôle build → production": labs/lab-06-chaine-controle-build-production.md

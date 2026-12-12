@@ -2,13 +2,12 @@
 """Recopie les énoncés dans docs/ (miroir MkDocs), comme pour la formation DevOps.
 
   ateliers/NN-Nom/README.md  ->  docs/ateliers/nn-nom.md   (images/ -> docs/ateliers/images/)
-  Lab-0N-Nom/README.md       ->  docs/labs/lab-0n-nom.md
 
 Usage : python scripts/synchroniser_docs.py           # met à jour docs/
         python scripts/synchroniser_docs.py --check   # signale les miroirs périmés, sans rien écrire
 
 Seuls les liens diffèrent : ../NN-Nom/README.md devient nn-nom.md (la page MkDocs).
-Les énoncés se modifient dans ateliers/ et Lab-0N/, jamais dans docs/.
+Les énoncés se modifient dans ateliers/, jamais dans docs/.
 """
 from __future__ import annotations
 
@@ -20,7 +19,6 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 SOURCES = [
     (RACINE / "ateliers", "[0-9][0-9]-*/README.md", RACINE / "docs" / "ateliers"),
-    (RACINE, "Lab-0[0-9]-*/README.md", RACINE / "docs" / "labs"),
 ]
 
 
