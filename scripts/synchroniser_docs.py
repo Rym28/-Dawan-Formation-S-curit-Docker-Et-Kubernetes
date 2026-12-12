@@ -21,7 +21,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 SOURCES = [
-    (RACINE / "ateliers", "[0-9][0-9]-*/README.md", RACINE / "docs" / "ateliers"),
+    (RACINE / "ateliers", "[0-9][0-9]*-*/README.md", RACINE / "docs" / "ateliers"),  # NN-… et NNbis-…
 ]
 
 
@@ -33,7 +33,7 @@ def page(dossier: str) -> str:
 def convertir(texte: str) -> str:
     # ](../NN-Nom/README.md#ancre) -> ](nn-nom.md#ancre)
     return re.sub(
-        r"\]\(\.\./((?:\d\d|Lab-\d\d)-[^/)]+)/README\.md(#[^)]*)?\)",
+        r"\]\(\.\./((?:\d\d(?:bis)?|Lab-\d\d)-[^/)]+)/README\.md(#[^)]*)?\)",
         lambda m: f"]({page(m.group(1))}{m.group(2) or ''})",
         texte,
     )
