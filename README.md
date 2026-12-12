@@ -19,8 +19,8 @@ Toutes les commandes sont données : vous lisez, lancez, observez, et répondez 
 | # | Atelier | Module Dawan | Durée |
 | :---: | :--- | :---: | :---: |
 | 00 | [Créer sa machine de lab depuis CloudShell](ateliers/00-Environnement-k3s/README.md) | — | 20 min |
-| 01 | [Rappels Docker par la pratique](ateliers/01-Rappels-Docker/README.md) | Rappels | 65 min |
-| 02 | [Rappels Kubernetes par la pratique sur k3s](ateliers/02-Rappels-Kubernetes-k3s/README.md) | Rappels | 65 min |
+| 01 | [Rappels Docker par la pratique](ateliers/01-Rappels-Docker/README.md) | Rappels | 50 min |
+| 02 | [Rappels Kubernetes par la pratique sur k3s](ateliers/02-Rappels-Kubernetes-k3s/README.md) | Rappels | 50 min |
 | 03 | [**Fil rouge** : analyser une architecture conteneurisée et lister ses risques](ateliers/03-Analyser-Risques-Architecture/README.md) | 1 | 45 min |
 | 04 | [Durcir l'image et l'exécution Docker](ateliers/04-Durcir-Image-Execution-Docker/README.md) | 2 | 65 min |
 | 05 | [**Fil rouge** : Dockerfile durci, registre privé, politique d'analyse d'images](ateliers/05-Registre-Prive-Politique-Analyse/README.md) | 2 | 65 min |

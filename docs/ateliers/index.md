@@ -29,8 +29,8 @@ Chaque atelier commence par une **étape 0** qui remet en place ce dont il a bes
 | Atelier | Titre | Notions clés |
 | :---: | :--- | :--- |
 | **[00](00-environnement-k3s.md)** | **Préparer l'environnement** | AWS CloudShell, machine `lab`, k3s par défaut, `ssh lab`, tunnel SSH, arrêt le soir |
-| **[01](01-rappels-docker.md)** | **Rappels Docker** | Processus isolé, namespaces, cgroups, capabilities, couches, socket Docker |
-| **[02](02-rappels-kubernetes-k3s.md)** | **Rappels Kubernetes sur k3s** | Pods, Deployments, Services, Secrets en base64, kubectl, Helm |
+| **[01](01-rappels-docker.md)** | **Rappels Docker** | Conteneurs, ports publiés, couches de l’image, volumes, limite de mémoire |
+| **[02](02-rappels-kubernetes-k3s.md)** | **Rappels Kubernetes sur k3s** | Pod et erreur d’image, Deployments et retour arrière, Service et DNS, NodePort |
 | **[03](03-analyser-risques-architecture.md)** | **Fil rouge : analyser les risques d'une architecture** | Risques prouvés par une commande, CIS, matrice probabilité × impact, `RISQUES.md` |
 | **[04](04-durcir-image-execution-docker.md)** | **Durcir l'image et l'exécution Docker** | Image minimale, multi-stage, non-root, `--read-only`, capabilities, secret dans une couche |
 | **[05](05-registre-prive-politique-analyse.md)** | **Fil rouge : registre privé et politique d'analyse** | Dockerfile du backend durci, registre authentifié, Trivy `--exit-code 1`, `.trivyignore` daté, SBOM |
