@@ -7,6 +7,9 @@ Usage : python scripts/synchroniser_docs.py           # met à jour docs/
         python scripts/synchroniser_docs.py --check   # signale les miroirs périmés, sans rien écrire
 
 Seuls les liens diffèrent : ../NN-Nom/README.md devient nn-nom.md (la page MkDocs).
+Un lien vers un modèle Markdown (starter/NOM.md) devient un bouton de téléchargement :
+le fichier est copié en docs/ateliers/telechargements/NOM.md.txt (MkDocs ne le transforme
+pas en page) et le navigateur l'enregistre sous NOM.md.
 Les énoncés se modifient dans ateliers/, jamais dans docs/.
 """
 from __future__ import annotations
@@ -36,13 +39,35 @@ def convertir(texte: str) -> str:
     )
 
 
+TELECHARGEMENT = re.compile(r"\]\(starter/([A-Za-z0-9_-]+\.md)\)")
+
+
+def modeles(texte: str) -> list[str]:
+    """Noms des modèles Markdown à proposer en téléchargement (liens ](starter/NOM.md))."""
+    return TELECHARGEMENT.findall(texte)
+
+
+def convertir_telechargements(texte: str) -> str:
+    # ](starter/RISQUES.md) -> ](telechargements/RISQUES.md.txt){: download="RISQUES.md" }
+    return TELECHARGEMENT.sub(lambda m: f']](telechargements/{m.group(1)}.txt){{: download="{m.group(1)}" }}'[1:], texte)
+
+
 def main() -> int:
     verifier = "--check" in sys.argv
     perimes = []
     for base, motif, cible_dir in SOURCES:
         for readme in sorted(base.glob(motif)):
             cible = cible_dir / page(readme.parent.name)
-            attendu = convertir(readme.read_text(encoding="utf-8"))
+            source = readme.read_text(encoding="utf-8")
+            attendu = convertir_telechargements(convertir(source))
+            for nom in modeles(source):
+                modele = readme.parent / "starter" / nom
+                copie = cible_dir / "telechargements" / (nom + ".txt")
+                if not copie.exists() or copie.read_bytes() != modele.read_bytes():
+                    perimes.append(copie.relative_to(RACINE).as_posix())
+                    if not verifier:
+                        copie.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copyfile(modele, copie)
             actuel = cible.read_text(encoding="utf-8") if cible.exists() else None
             if actuel != attendu:
                 perimes.append(cible.relative_to(RACINE).as_posix())
