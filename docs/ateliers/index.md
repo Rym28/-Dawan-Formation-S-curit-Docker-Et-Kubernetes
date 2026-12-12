@@ -35,6 +35,7 @@ Chaque atelier commence par une **étape 0** qui remet en place ce dont il a bes
 | **[04](04-durcir-image-execution-docker.md)** | **Durcir l'image et l'exécution Docker** | Image minimale, multi-stage, non-root, `--read-only`, capabilities, secret dans une couche |
 | [04bis](04bis-durcir-image-execution-docker.md) | Même atelier, **version mission** : enquête, tests d'acceptation, prédictions | Vous trouvez vous-même les commandes clés |
 | **[05](05-registre-prive-politique-analyse.md)** | **Fil rouge : registre privé et politique d'analyse** | Dockerfile du backend durci, registre authentifié, Trivy `--exit-code 1`, `.trivyignore` daté, SBOM |
+| [05bis](05bis-registre-prive-politique-analyse.md) | Même atelier, **version mission** : missions avec tests, attaque du registre, prédictions | Vous trouvez vous-même les commandes clés |
 
 ## Jour 2
 

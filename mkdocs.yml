@@ -87,6 +87,7 @@ nav:
           - "Atelier 04 : Durcir l'image et l'exécution Docker": ateliers/04-durcir-image-execution-docker.md
           - "Atelier 04bis : Durcir l'image (version mission)": ateliers/04bis-durcir-image-execution-docker.md
           - "Atelier 05 : Registre privé et politique d'analyse": ateliers/05-registre-prive-politique-analyse.md
+          - "Atelier 05bis : Registre privé (version mission)": ateliers/05bis-registre-prive-politique-analyse.md
       - "Jour 2":
           - "Atelier 06 : Accès au cluster, RBAC et Secrets": ateliers/06-acces-cluster-api-rbac-secrets.md
           - "Atelier 07 : Pods durcis et NetworkPolicies": ateliers/07-pod-security-networkpolicies.md
