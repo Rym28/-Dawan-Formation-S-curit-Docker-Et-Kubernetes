@@ -48,3 +48,8 @@
   border-top: 1px solid var(--md-default-fg-color--lightest);
 }
 
+
+/* Support de cours : slides en images */
+.slide-cours { margin: 0 0 1.5rem; }
+.slide-cours img { width: 100%; height: auto; border: 1px solid var(--md-default-fg-color--lightest); border-radius: 4px; }
+.slide-cours figcaption { font-size: .7rem; color: var(--md-default-fg-color--light); }
