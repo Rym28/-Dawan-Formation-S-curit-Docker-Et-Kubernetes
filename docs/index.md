@@ -28,6 +28,8 @@ flowchart LR
     M4 --> M5["14 · Plan de durcissement"]
 ```
 
+Les ateliers publiés pour l'instant sont ceux du **jour 1**, de 00 à 05.
+
 <div class="grid cards" markdown>
 
 -   :material-cloud-outline: __Atelier 00 : Préparer l'environnement__
@@ -61,38 +63,6 @@ flowchart LR
     Dockerfile durci, puis image validée : registre privé authentifié, barrière Trivy, SBOM et déploiement (**fil rouge module 2**).
 
     [:octicons-arrow-right-24: Accéder à l'Atelier 04](ateliers/04-durcir-image-execution-docker.md)
-
--   :material-kubernetes: __Ateliers 06 à 08 : Le cluster__
-
-    ---
-
-    API server, RBAC, Secrets chiffrés, Pod Security, NetworkPolicies et Gatekeeper (**fil rouge module 3**).
-
-    [:octicons-arrow-right-24: Accéder à l'Atelier 06](ateliers/06-acces-cluster-api-rbac-secrets.md)
-
--   :material-radar: __Ateliers 09 à 12 : Analyse et détection__
-
-    ---
-
-    Analyse statique, journal d'audit et Loki, Prometheus et Grafana, Falco.
-
-    [:octicons-arrow-right-24: Accéder à l'Atelier 09](ateliers/09-analyse-statique-manifests-helm-terraform.md)
-
--   :material-pipe: __Atelier 13 : Chaîne Bitbucket Pipelines__
-
-    ---
-
-    **Fil rouge module 4** : contrôles bloquants, runner auto-hébergé, déploiement par digest.
-
-    [:octicons-arrow-right-24: Accéder à l'Atelier 13](ateliers/13-chaine-controle-bitbucket-pipelines.md)
-
--   :material-shield-check: __Atelier 14 : Plan de durcissement__
-
-    ---
-
-    **Fil rouge final** : mesurer, corriger, remesurer, puis planifier en J+7, J+30 et J+90.
-
-    [:octicons-arrow-right-24: Accéder à l'Atelier 14](ateliers/14-audits-plan-durcissement.md)
 
 </div>
 

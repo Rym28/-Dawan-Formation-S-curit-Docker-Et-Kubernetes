@@ -32,38 +32,8 @@ Chaque atelier commence par une **étape 0** qui remet en place ce dont il a bes
 | **[01](01-rappels-docker.md)** | **Rappels Docker** | Conteneurs, ports publiés, couches de l’image, volumes, limite de mémoire |
 | **[02](02-rappels-kubernetes-k3s.md)** | **Rappels Kubernetes sur k3s** | Pod et erreur d’image, Deployments et retour arrière, Service et DNS, NodePort |
 | **[03](03-analyser-risques-architecture.md)** | **Fil rouge : analyser les risques d'une architecture** | Risques prouvés par une commande, CIS, matrice probabilité × impact, `RISQUES.md` |
-| **[04](04-durcir-image-execution-docker.md)** | **Durcir le Dockerfile et l'exécution Docker** | Secret dans une couche, Dockerfile durci (démo puis backend du Campus) : image minimale, multi-stage, non-root ; puis `--read-only`, capabilities |
-| [04bis](04bis-durcir-image-execution-docker.md) | Même atelier, **version mission** : enquête, tests d'acceptation, prédictions | Vous trouvez vous-même les commandes clés |
+| **[04](04-durcir-image-execution-docker.md)** | **Durcir le Dockerfile et l'exécution Docker** | Enquête sur les secrets d'une image, Dockerfile durci validé par des tests (démo puis backend du Campus) : image minimale, multi-stage, non-root ; puis `--read-only`, capabilities |
 | **[05](05-registre-prive-politique-analyse.md)** | **Fil rouge : valider l'image et la déployer** | Registre authentifié, Trivy `--exit-code 1`, `.trivyignore` daté, SBOM, premier pipeline Bitbucket, déploiement dans k3s |
-| [05bis](05bis-registre-prive-politique-analyse.md) | Même atelier, **version mission** : missions avec tests, attaque du registre, prédictions | Vous trouvez vous-même les commandes clés |
-
-## Jour 2
-
-| Atelier | Titre | Notions clés |
-| :---: | :--- | :--- |
-| **[06](06-acces-cluster-api-rbac-secrets.md)** | **Accès au cluster, RBAC et Secrets** | Port 6443 et `401`, jeton de ServiceAccount, binding cluster-admin, `auth can-i`, chiffrement des Secrets |
-| [06bis](06bis-acces-cluster-api-rbac-secrets.md) | Même atelier, **version mission** : enquêtes de l'auditeur, correction validée par des tests, droits prouvés | Vous trouvez vous-même les commandes clés |
-| **[07](07-pod-security-networkpolicies.md)** | **Pods durcis et NetworkPolicies** | Pod privilégié, Pod Security Admission, `securityContext`, default-deny, règles par labels |
-| [07bis](07bis-pod-security-networkpolicies.md) | Même atelier, **version mission** : enquête sur le pod d'évasion, prédictions, cloisonnement validé par des tests | Vous trouvez vous-même les commandes clés |
-| **[08](08-modele-rbac-netpol-gatekeeper.md)** | **Fil rouge : modèle RBAC et NetworkPolicies, Gatekeeper** | Recette et production, script de vérification, pas de `latest`, limites obligatoires |
-| [08bis](08bis-modele-rbac-netpol-gatekeeper.md) | Même atelier, **version mission** : interdictions prouvées par le stagiaire, prédictions sur Gatekeeper | Vous trouvez vous-même les commandes clés |
-| **[09](09-analyse-statique-manifests-helm-terraform.md)** | **Analyse statique** | `helm template`, Trivy config, Checkov, Kubesec, Terraform, SonarQube |
-| [09bis](09bis-analyse-statique-manifests-helm-terraform.md) | Même atelier, **version mission** : prédictions sur les scanners, notes et secret trouvés par le stagiaire | Vous trouvez vous-même les commandes clés |
-| **[10](10-journaux-audit-loki.md)** | **Journal d'audit et Loki** | Politique d'audit, niveaux Metadata / Request, qui a créé le binding, LogQL |
-| [10bis](10bis-journaux-audit-loki.md) | Même atelier, **version mission** : enquête dans le journal d'audit, prédictions sur les traces | Vous trouvez vous-même les commandes clés |
-
-## Jour 3
-
-| Atelier | Titre | Notions clés |
-| :---: | :--- | :--- |
-| **[11](11-supervision-prometheus-grafana.md)** | **Prometheus, Grafana et alertes** | PodMonitor, métriques HTTP, règle d'alerte (fenêtre, seuil, durée), tableau Grafana |
-| [11bis](11bis-supervision-prometheus-grafana.md) | Même atelier, **version mission** : attaques mesurées en PromQL par le stagiaire, prédictions sur les alertes | Vous trouvez vous-même les commandes clés |
-| **[12](12-detection-falco-alertes.md)** | **Falco et alertes** | eBPF, règles Falco, règle propre au Campus, Falcosidekick, routage des alertes critiques |
-| [12bis](12bis-detection-falco-alertes.md) | Même atelier, **version mission** : intrusion jouée par le stagiaire, prédictions des alertes, routage validé par des tests | Vous trouvez vous-même les commandes clés |
-| **[13](13-chaine-controle-bitbucket-pipelines.md)** | **Fil rouge : chaîne de contrôle Bitbucket Pipelines** | gitleaks, hadolint, Trivy, runner auto-hébergé, restriction de `main`, déploiement par digest |
-| [13bis](13bis-chaine-controle-bitbucket-pipelines.md) | Même atelier, **version mission** : prédictions sur la chaîne, signature vérifiée et image pirate poussée par le stagiaire | Vous trouvez vous-même les commandes clés |
-| **[14](14-audits-plan-durcissement.md)** | **Fil rouge final : plan de durcissement** | kube-bench (profil k3s), trivy k8s, quick wins, mesure avant / après, J+7 / J+30 / J+90 |
-| [14bis](14bis-audits-plan-durcissement.md) | Même atelier, **version mission** : script d'audit vérifié, quick wins prouvés par le stagiaire, prédictions | Vous trouvez vous-même les commandes clés |
 
 ---
 

@@ -1,6 +1,0 @@
-# Ce qui ne doit jamais entrer dans le dépôt
-target/
-.env
-*.pem
-*.key
-*kubeconfig*
