@@ -58,7 +58,7 @@ flowchart LR
 
     ---
 
-    Image durcie, registre privé authentifié, barrière Trivy et SBOM (**fil rouge module 2**).
+    Dockerfile durci, puis image validée : registre privé authentifié, barrière Trivy, SBOM et déploiement (**fil rouge module 2**).
 
     [:octicons-arrow-right-24: Accéder à l'Atelier 04](ateliers/04-durcir-image-execution-docker.md)
 

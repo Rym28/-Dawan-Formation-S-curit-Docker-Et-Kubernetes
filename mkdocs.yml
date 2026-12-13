@@ -84,10 +84,10 @@ nav:
           - "Atelier 01 : Rappels Docker": ateliers/01-rappels-docker.md
           - "Atelier 02 : Rappels Kubernetes sur k3s": ateliers/02-rappels-kubernetes-k3s.md
           - "Atelier 03 : Analyser les risques d'une architecture": ateliers/03-analyser-risques-architecture.md
-          - "Atelier 04 : Durcir l'image et l'exécution Docker": ateliers/04-durcir-image-execution-docker.md
-          - "Atelier 04bis : Durcir l'image (version mission)": ateliers/04bis-durcir-image-execution-docker.md
-          - "Atelier 05 : Registre privé et politique d'analyse": ateliers/05-registre-prive-politique-analyse.md
-          - "Atelier 05bis : Registre privé (version mission)": ateliers/05bis-registre-prive-politique-analyse.md
+          - "Atelier 04 : Durcir le Dockerfile et l'exécution Docker": ateliers/04-durcir-image-execution-docker.md
+          - "Atelier 04bis : Durcir le Dockerfile (version mission)": ateliers/04bis-durcir-image-execution-docker.md
+          - "Atelier 05 : Valider l'image et la déployer": ateliers/05-registre-prive-politique-analyse.md
+          - "Atelier 05bis : Valider l'image (version mission)": ateliers/05bis-registre-prive-politique-analyse.md
       - "Jour 2":
           - "Atelier 06 : Accès au cluster, RBAC et Secrets": ateliers/06-acces-cluster-api-rbac-secrets.md
           - "Atelier 06bis : Accès au cluster, RBAC et Secrets (version mission)": ateliers/06bis-acces-cluster-api-rbac-secrets.md
