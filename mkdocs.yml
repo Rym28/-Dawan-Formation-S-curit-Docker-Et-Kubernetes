@@ -77,6 +77,7 @@ markdown_extensions:
 
 nav:
   - Accueil: index.md
+  - Support de cours: support/index.md
   - Ateliers Pratiques:
       - Vue d'Ensemble: ateliers/index.md
       - "Jour 1":
