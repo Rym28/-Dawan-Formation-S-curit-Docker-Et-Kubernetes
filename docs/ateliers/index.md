@@ -32,7 +32,7 @@ Chaque atelier commence par une **étape 0** qui remet en place ce dont il a bes
 | **[01](01-rappels-docker.md)** | **Rappels Docker** | Conteneurs, ports publiés, couches de l’image, volumes, limite de mémoire |
 | **[02](02-rappels-kubernetes-k3s.md)** | **Rappels Kubernetes sur k3s** | Pod et erreur d’image, Deployments et retour arrière, Service et DNS, NodePort |
 | **[03](03-analyser-risques-architecture.md)** | **Fil rouge : analyser les risques d'une architecture** | Risques prouvés par une commande, CIS, matrice probabilité × impact, `RISQUES.md` |
-| **[04](04-durcir-image-execution-docker.md)** | **Durcir le Dockerfile et l'exécution Docker** | Enquête sur les secrets d'une image, Dockerfile durci validé par des tests (démo puis backend du Campus) : image minimale, multi-stage, non-root ; puis `--read-only`, capabilities |
+| **[04](04-durcir-image-execution-docker.md)** | **Durcir le Dockerfile et l'exécution Docker** | Retrouver les secrets d'une image, puis la durcir : image minimale, multi-stage, non-root, `.dockerignore` ; enfin la lancer verrouillée : `--read-only`, capabilities |
 | **[05](05-registre-prive-politique-analyse.md)** | **Fil rouge : valider l'image et la déployer** | Registre authentifié, Trivy `--exit-code 1`, `.trivyignore` daté, SBOM, premier pipeline Bitbucket, déploiement dans k3s |
 
 ## Jour 2

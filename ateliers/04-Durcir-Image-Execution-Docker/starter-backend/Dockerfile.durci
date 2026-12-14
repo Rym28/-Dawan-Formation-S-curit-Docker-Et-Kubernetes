@@ -11,7 +11,7 @@ COPY src src
 RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -DskipTests package
 
 # --- Étape 2 : exécution (un JRE minimal, le JAR, rien d'autre) ---
-FROM ???
+FROM eclipse-temurin:21-jre-alpine
 # Correctifs publiés depuis la sortie de l'image de base, puis un utilisateur dédié
 RUN apk upgrade --no-cache \
  && addgroup -S -g 10001 campus && adduser -S -D -H -u 10001 -G campus campus
