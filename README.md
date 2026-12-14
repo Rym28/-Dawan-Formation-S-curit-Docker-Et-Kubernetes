@@ -25,7 +25,7 @@ Toutes les commandes sont données : vous lisez, lancez, observez, et répondez 
 | 04 | [Durcir le Dockerfile et l'exécution Docker](ateliers/04-Durcir-Image-Execution-Docker/README.md) | 2 | 60 min |
 | 05 | [**Fil rouge** : valider l'image et la déployer : registre privé, analyse, pipeline, politique](ateliers/05-Registre-Prive-Politique-Analyse/README.md) | 2 | 60 min |
 | 06 | [Accès au cluster : API server, RBAC, comptes de service, Secrets](ateliers/06-Acces-Cluster-API-RBAC-Secrets/README.md) | 3 | 40 min |
-| 07 | [Pods durcis et NetworkPolicies](ateliers/07-Pod-Security-NetworkPolicies/README.md) | 3 | 80 min |
+| 07 | [Pods durcis et NetworkPolicies](ateliers/07-Pod-Security-NetworkPolicies/README.md) | 3 | 45 min |
 | 08 | [**Fil rouge** : RBAC, réseau et Gatekeeper](ateliers/08-Modele-RBAC-NetPol-Gatekeeper/README.md) | 3 | 70 min |
 | 09 | [Analyse statique : manifests, chart Helm, Terraform](ateliers/09-Analyse-Statique-Manifests-Helm-Terraform/README.md) | 4 | 70 min |
 | 10 | [Journaux de sécurité : audit de l'API server et Loki](ateliers/10-Journaux-Audit-Loki/README.md) | 4 | 45 min |
