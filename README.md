@@ -24,6 +24,11 @@ Toutes les commandes sont données : vous lisez, lancez, observez, et répondez 
 | 03 | [**Fil rouge** : analyser une architecture conteneurisée et lister ses risques](ateliers/03-Analyser-Risques-Architecture/README.md) | 1 | 45 min |
 | 04 | [Durcir le Dockerfile et l'exécution Docker](ateliers/04-Durcir-Image-Execution-Docker/README.md) | 2 | 85 min |
 | 05 | [**Fil rouge** : valider l'image et la déployer : registre privé, analyse, pipeline, politique](ateliers/05-Registre-Prive-Politique-Analyse/README.md) | 2 | 60 min |
+| 06 | [Accès au cluster : API server, RBAC, comptes de service, Secrets](ateliers/06-Acces-Cluster-API-RBAC-Secrets/README.md) | 3 | 70 min |
+| 07 | [Pods durcis et NetworkPolicies](ateliers/07-Pod-Security-NetworkPolicies/README.md) | 3 | 80 min |
+| 08 | [**Fil rouge** : modèle RBAC et NetworkPolicies d'entreprise, imposé par Gatekeeper](ateliers/08-Modele-RBAC-NetPol-Gatekeeper/README.md) | 3 | 70 min |
+| 09 | [Analyse statique : manifests, chart Helm, Terraform](ateliers/09-Analyse-Statique-Manifests-Helm-Terraform/README.md) | 4 | 70 min |
+| 10 | [Journaux de sécurité : audit de l'API server et Loki](ateliers/10-Journaux-Audit-Loki/README.md) | 4 | 45 min |
 
 Les dossiers `Lab-01` à `Lab-06` (module 4) sont repris dans les ateliers 09 à 13 (le `Lab-04` dans l'atelier 11).
 
@@ -31,7 +36,7 @@ Les dossiers `Lab-01` à `Lab-06` (module 4) sont repris dans les ateliers 09 à
 
 | Chemin | Contenu |
 | :--- | :--- |
-| `ateliers/` | Les ateliers du jour 1 (00 à 05) (énoncé `README.md`, fichiers de départ `starter/`, `manifests/`, `scripts/`) et `commun/campus-depart.yaml`, le déploiement **volontairement non sécurisé** du fil rouge |
+| `ateliers/` | Les ateliers des jours 1 et 2 (00 à 10) (énoncé `README.md`, fichiers de départ `starter/`, `manifests/`, `scripts/`) et `commun/campus-depart.yaml`, le déploiement **volontairement non sécurisé** du fil rouge |
 | `campus-app/` | Sources de l'application fil rouge : backend, frontend, chart Helm. Ses mots de passe sont des valeurs de démonstration. |
 | `Lab-01` à `Lab-06` | Labs du module 4 |
 | `docs/`, `mkdocs.yml` | Site web des ateliers (MkDocs). `docs/ateliers/` et `docs/labs/` sont des copies, régénérées par `python scripts/synchroniser_docs.py` |

@@ -28,7 +28,7 @@ flowchart LR
     M4 --> M5["14 · Plan de durcissement"]
 ```
 
-Les ateliers publiés pour l'instant sont ceux du **jour 1**, de 00 à 05.
+Les ateliers publiés pour l'instant sont ceux des **jours 1 et 2**, de 00 à 10.
 
 <div class="grid cards" markdown>
 
@@ -63,6 +63,22 @@ Les ateliers publiés pour l'instant sont ceux du **jour 1**, de 00 à 05.
     Dockerfile durci, puis image validée : registre privé authentifié, barrière Trivy, SBOM et déploiement (**fil rouge module 2**).
 
     [:octicons-arrow-right-24: Accéder à l'Atelier 04](ateliers/04-durcir-image-execution-docker.md)
+
+-   :material-kubernetes: __Ateliers 06 à 08 : Le cluster__
+
+    ---
+
+    API server, RBAC, Secrets chiffrés, Pod Security, NetworkPolicies et Gatekeeper (**fil rouge module 3**).
+
+    [:octicons-arrow-right-24: Accéder à l'Atelier 06](ateliers/06-acces-cluster-api-rbac-secrets.md)
+
+-   :material-radar: __Ateliers 09 et 10 : Analyse et journaux__
+
+    ---
+
+    Analyse statique des manifests, du chart Helm et de Terraform ; journal d'audit de l'API server et Loki.
+
+    [:octicons-arrow-right-24: Accéder à l'Atelier 09](ateliers/09-analyse-statique-manifests-helm-terraform.md)
 
 </div>
 

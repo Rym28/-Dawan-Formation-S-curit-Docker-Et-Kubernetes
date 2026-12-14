@@ -35,6 +35,16 @@ Chaque atelier commence par une **étape 0** qui remet en place ce dont il a bes
 | **[04](04-durcir-image-execution-docker.md)** | **Durcir le Dockerfile et l'exécution Docker** | Enquête sur les secrets d'une image, Dockerfile durci validé par des tests (démo puis backend du Campus) : image minimale, multi-stage, non-root ; puis `--read-only`, capabilities |
 | **[05](05-registre-prive-politique-analyse.md)** | **Fil rouge : valider l'image et la déployer** | Registre authentifié, Trivy `--exit-code 1`, `.trivyignore` daté, SBOM, premier pipeline Bitbucket, déploiement dans k3s |
 
+## Jour 2
+
+| Atelier | Titre | Notions clés |
+| :---: | :--- | :--- |
+| **[06](06-acces-cluster-api-rbac-secrets.md)** | **Accès au cluster, RBAC et Secrets** | Port 6443 et `401`, jeton de ServiceAccount, binding cluster-admin, `auth can-i`, chiffrement des Secrets |
+| **[07](07-pod-security-networkpolicies.md)** | **Pods durcis et NetworkPolicies** | Pod privilégié, Pod Security Admission, `securityContext`, default-deny, règles par labels |
+| **[08](08-modele-rbac-netpol-gatekeeper.md)** | **Fil rouge : modèle RBAC et NetworkPolicies, Gatekeeper** | Recette et production, script de vérification, pas de `latest`, limites obligatoires |
+| **[09](09-analyse-statique-manifests-helm-terraform.md)** | **Analyse statique** | `helm template`, Trivy config, Checkov, Kubesec, Terraform, SonarQube |
+| **[10](10-journaux-audit-loki.md)** | **Journal d'audit et Loki** | Politique d'audit, niveaux Metadata / Request, qui a créé le binding, LogQL |
+
 ---
 
 
