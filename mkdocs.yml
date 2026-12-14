@@ -93,6 +93,6 @@ nav:
       - "Jour 2":
           - "Atelier 06 : Accès au cluster, RBAC et Secrets": ateliers/06-acces-cluster-api-rbac-secrets.md
           - "Atelier 07 : Pods durcis et NetworkPolicies": ateliers/07-pod-security-networkpolicies.md
-          - "Atelier 08 : Modèle RBAC et NetworkPolicies, Gatekeeper": ateliers/08-modele-rbac-netpol-gatekeeper.md
+          - "Atelier 08 : RBAC, réseau et Gatekeeper": ateliers/08-modele-rbac-netpol-gatekeeper.md
           - "Atelier 09 : Analyse statique": ateliers/09-analyse-statique-manifests-helm-terraform.md
           - "Atelier 10 : Journal d'audit et Loki": ateliers/10-journaux-audit-loki.md
