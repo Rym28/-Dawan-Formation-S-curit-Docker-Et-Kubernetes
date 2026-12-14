@@ -27,7 +27,7 @@ Toutes les commandes sont données : vous lisez, lancez, observez, et répondez 
 | 06 | [Accès au cluster : API server, RBAC, comptes de service, Secrets](ateliers/06-Acces-Cluster-API-RBAC-Secrets/README.md) | 3 | 40 min |
 | 07 | [Pods durcis et NetworkPolicies](ateliers/07-Pod-Security-NetworkPolicies/README.md) | 3 | 45 min |
 | 08 | [**Fil rouge** : RBAC, réseau et Gatekeeper](ateliers/08-Modele-RBAC-NetPol-Gatekeeper/README.md) | 3 | 50 min |
-| 09 | [Analyse statique : manifests, chart Helm, Terraform](ateliers/09-Analyse-Statique-Manifests-Helm-Terraform/README.md) | 4 | 70 min |
+| 09 | [Analyse statique : manifests, chart Helm, Terraform](ateliers/09-Analyse-Statique-Manifests-Helm-Terraform/README.md) | 4 | 50 min |
 | 10 | [Journaux de sécurité : audit de l'API server et Loki](ateliers/10-Journaux-Audit-Loki/README.md) | 4 | 45 min |
 
 Les dossiers `Lab-01` à `Lab-06` (module 4) sont repris dans les ateliers 09 à 13 (le `Lab-04` dans l'atelier 11).
