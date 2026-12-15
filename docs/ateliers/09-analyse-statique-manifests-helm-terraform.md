@@ -317,14 +317,34 @@ export SONAR_TOKEN
 bash analyse-sonar.sh <prenom>
 ```
 
-Le script `analyse-sonar.sh` vérifie votre prénom (nom du projet `campus-iac-<prenom>`) et la présence de `SONAR_TOKEN`, lance `sonar-scanner` dans un conteneur Docker sur le dossier courant (rien à installer), puis n'affiche que le bilan et l'adresse du tableau de bord.
+Le script `analyse-sonar.sh` vérifie votre prénom (nom du projet `campus-iac-<prenom>`) et la présence de `SONAR_TOKEN`, lance `sonar-scanner` dans un conteneur Docker sur le dossier courant (rien à installer ; `rendu.yaml` est exclu, car c'est une copie du chart, déjà analysé), puis n'affiche que le bilan et l'adresse du tableau de bord.
 
 <div class="admonition success" markdown>
 <p class="admonition-title"><strong>Résultat attendu</strong></p>
 
-`ANALYSIS SUCCESSFUL`, puis `EXECUTION SUCCESS` et l'adresse de votre tableau de bord.
+Au premier lancement, Docker télécharge d'abord l'image du scanner (lignes `Pulling from sonarsource/sonar-scanner-cli`, environ une minute). Puis `ANALYSIS SUCCESSFUL`, `EXECUTION SUCCESS` et l'adresse de votre tableau de bord.
 
 </div>
+
+<details class="tip" markdown>
+<summary><strong>HTTP 401 : le jeton est refusé</strong></summary>
+
+`Failed to query server version … failed with HTTP 401` : SonarQube n'a pas reçu un jeton valide. Le plus souvent, la variable ne contient pas le jeton : collage incomplet, ou `read` tapé dans un autre terminal.
+
+**Terminal `lab`**
+
+```bash
+# Longueur du jeton, sans l'afficher (`${#…}` : le nombre de caractères ; attendu : 44)
+echo ${#SONAR_TOKEN}
+
+# Demande à SonarQube si ce jeton est valide (`-s` : sans barre de progression ; `-u "jeton:"` : le jeton comme identifiant, sans mot de passe ; `; echo` : passe à la ligne)
+curl -s -u "$SONAR_TOKEN:" https://sonar.3-228-71-236.sslip.io/api/authentication/validate; echo
+```
+
+* `0`, un autre nombre que `44`, ou `{"valid":false}` : refaites `read -rs SONAR_TOKEN` (collez avec clic droit → Coller), puis `export SONAR_TOKEN`, et relancez le script.
+* `44` et `{"valid":true}` : le jeton est bon ; vérifiez que vous êtes bien dans `~/atelier09` (`cd ~/atelier09`), puis relancez le script.
+
+</details>
 
 **c) Objectif :** comparer, dans le navigateur, ce que SonarQube a trouvé avec Checkov et Trivy.
 
@@ -366,12 +386,12 @@ Jusqu'ici, vous avez lancé ces scans **à la main**. À l'Atelier 05, votre pip
 **Navigateur (Bitbucket)**
 
 1. **+ Create** (en haut) → **Repository**. Project : choisissez `campus` dans la liste ; s'il n'existe pas, tapez `campus` pour le créer.
-2. Repository name : `campus-iac`. Laissez **Private repository** coché.
+2. Repository name : `campus-iac`. Laissez **Private repository** coché (si la case est grisée, c'est normal : un projet privé n'accepte que des dépôts privés).
 3. Include a README : **No** ; Include .gitignore : **No** ; Default branch name : `main`. Attention : Bitbucket propose **Yes** par défaut pour les deux. Cliquez sur **Create repository**.
 
     ![Formulaire Create a new repository : projet campus, dépôt campus-iac privé, sans README ni .gitignore, branche main](images/atelier09-01-depot-formulaire.png)
 
-4. **Repository settings** → **Pipelines** → **Settings** : activez **Enable Pipelines** (si Bitbucket demande le code de votre application de vérification en deux étapes, saisissez-le). L'interrupteur passe au vert.
+4. **Repository settings** → **Pipelines** → **General** : activez **Enable Pipelines** (si Bitbucket demande le code de votre application de vérification en deux étapes, saisissez-le). L'interrupteur passe au vert.
 
     ![Réglages Pipelines du dépôt campus-iac : Enable Pipelines activé](images/atelier09-02-pipelines-active.png)
 
@@ -391,28 +411,33 @@ ssh -T git@ssh.bitbucket.org
 
 `authenticated via ssh key.` et `You can use git to connect to Bitbucket.`
 
+Attention : ce message prouve que Bitbucket **connaît** votre clé, pas qu'elle est rattachée à **votre** compte. Si `lab` a été recréée, ou si la clé a été ajoutée sur un autre compte, le refus n'arrive qu'au push de l'étape d.
+
 </div>
 
 ![Terminal lab : ssh -T git@ssh.bitbucket.org répond authenticated via ssh key](images/atelier09-03-ssh-test.png)
 
 <details class="tip" markdown>
-<summary><strong>La connexion est refusée : recréer la clé</strong></summary>
+<summary><strong>La connexion ou le push est refusé : recréer la clé</strong></summary>
 
 **Terminal `lab`**
 
 ```bash
+# Supprime l'ancienne paire de clés, si elle existe (`-f` : aucune erreur si elle n'existe pas)
+rm -f ~/.ssh/bitbucket ~/.ssh/bitbucket.pub
+
 # Crée une paire de clés réservée à Bitbucket (`-t ed25519` : le type de clé, `-N ""` : sans phrase secrète, `-C` : une étiquette, `-f` : le fichier)
 ssh-keygen -t ed25519 -N "" -C "lab-formation" -f ~/.ssh/bitbucket
 
-# Indique à SSH d'utiliser cette clé pour ssh.bitbucket.org
-cat ~/atelier09/ssh-config-bitbucket >> ~/.ssh/config
+# Indique à SSH d'utiliser cette clé pour ssh.bitbucket.org, sauf si c'est déjà fait (`-q` : n'affiche rien ; `2>/dev/null` : aucune erreur si le fichier n'existe pas ; `||` : la suite seulement si grep n'a rien trouvé)
+grep -q "Host ssh.bitbucket.org" ~/.ssh/config 2>/dev/null || cat ~/atelier09/ssh-config-bitbucket >> ~/.ssh/config
 chmod 600 ~/.ssh/config
 
 # Affiche la clé publique, à copier
 cat ~/.ssh/bitbucket.pub
 ```
 
-Dans Bitbucket : roue dentée → **Personal Bitbucket settings** → **SSH keys** → **Add key**, nom `lab-formation`, collez la clé, validez.
+Dans Bitbucket : roue dentée → **Personal Bitbucket settings** → **SSH keys** → **Add key**, nom `lab-formation` (ou `lab-formation-2` si ce nom existe déjà), collez la clé, validez. Relancez ensuite `ssh -T git@ssh.bitbucket.org`, puis, si vous étiez à l'étape d, `git push -u origin main`.
 
 </details>
 
@@ -430,15 +455,13 @@ cp -r ~/atelier09/manifests ~/atelier09/terraform .
 cp ~/atelier09/bitbucket-pipelines.yml .
 ```
 
-Le pipeline reprend la barrière de l'exercice 1. Quatre valeurs sont à écrire.
+Le pipeline reprend la barrière de l'exercice 1. La ligne du Terraform est **donnée complète** : il ne reste qu'une valeur à écrire, sur la ligne des manifests.
 
-**À faire :** à la commande `micro` ci-dessous, remplacez les `???`, puis enregistrez (Ctrl+S) et quittez (Ctrl+Q). Ne touchez pas aux espaces en début de ligne.
+**À faire :** à la commande `micro` ci-dessous, remplacez le `???`, puis enregistrez (Ctrl+S) et quittez (Ctrl+Q). Ne touchez pas aux espaces en début de ligne.
 
 | Ligne | Remplacez `???` par |
 | :--- | :--- |
-| `--exit-code ???` (deux fois) | le code qui rend le step **rouge** quand Trivy trouve un problème |
-| `--severity ???` (seconde commande) | les mêmes niveaux de gravité que la première commande |
-| le dernier `???` | le dossier du Terraform de l'hébergement, avec sa barre finale |
+| `--exit-code ???` (ligne des manifests) | le code qui rend le step **rouge** quand Trivy trouve un problème |
 
 <details class="tip" markdown>
 <summary><strong>Indice</strong></summary>
@@ -465,7 +488,7 @@ pipelines:
           # Manifests Kubernetes : un problème HIGH ou CRITICAL = code de retour 1 = step rouge
           - trivy config --severity HIGH,CRITICAL --exit-code ??? manifests/
           # Terraform de l'hébergement : même seuil
-          - trivy config --severity ??? --exit-code ??? ???
+          - trivy config --severity HIGH,CRITICAL --exit-code 1 terraform/
 ```
 
 </details>
@@ -473,7 +496,7 @@ pipelines:
 **Terminal `lab`**
 
 ```bash
-# Ouvre le pipeline : remplacez les ???, puis Ctrl+S et Ctrl+Q
+# Ouvre le pipeline : remplacez le ???, puis Ctrl+S et Ctrl+Q
 micro bitbucket-pipelines.yml
 
 # Vérifie qu'il ne reste aucun ??? (le résultat doit être 0)
@@ -511,6 +534,8 @@ git remote add origin git@ssh.bitbucket.org:<espace>/campus-iac.git
 # Pousse la branche main
 git push -u origin main
 ```
+
+Le push affiche `The requested repository either does not exist or you do not have access` ? Vérifiez d'abord `<espace>` : il figure dans l'adresse du dépôt, `bitbucket.org/<espace>/campus-iac`. S'il est juste, votre clé appartient à un autre compte Bitbucket : suivez l'encadré **recréer la clé** de l'étape b, puis relancez `git push -u origin main`.
 
 ![Terminal lab : commit, git remote add, puis git push -u origin main : new branch main -> main](images/atelier09-04-premier-push.png)
 

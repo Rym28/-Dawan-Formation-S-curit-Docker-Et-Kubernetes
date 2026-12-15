@@ -6,7 +6,8 @@
 #     il n'apparaît ni à l'écran, ni dans l'historique, ni dans un fichier ;
 #   - l'analyse tourne dans un conteneur : rien à installer sur lab ;
 #   - SonarQube analyse les manifests Kubernetes, le chart Helm, le Terraform
-#     et les Dockerfile qu'il trouve (règles « IaC »).
+#     et les Dockerfile qu'il trouve (règles « IaC ») ;
+#   - rendu.yaml (exercice 2) est exclu : c'est une copie du chart, déjà analysé.
 # ==============================================================================
 set -euo pipefail
 
@@ -35,7 +36,7 @@ docker run --rm \
   -Dsonar.projectKey="campus-iac-${PRENOM}" \
   -Dsonar.projectName="Campus IaC - ${PRENOM}" \
   -Dsonar.sources=. \
-  -Dsonar.exclusions="**/*.sh" \
+  -Dsonar.exclusions="**/*.sh,rendu.yaml" \
   -Dsonar.qualitygate.wait=false \
   | grep -E "ANALYSIS SUCCESSFUL|EXECUTION (SUCCESS|FAILURE)|ERROR" || true
 
