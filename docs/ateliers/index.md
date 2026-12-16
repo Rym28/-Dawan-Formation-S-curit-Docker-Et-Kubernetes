@@ -52,6 +52,7 @@ Chaque atelier commence par une **étape 0** qui remet en place ce dont il a bes
 | **[11](11-supervision-prometheus-grafana.md)** | **Prometheus, Grafana et alertes** | Métriques de l'API du Campus, balayage de l'API, essais de jetons, PodMonitor, PrometheusRule, tableau de bord |
 | **[12](12-detection-falco-alertes.md)** | **Falco et alertes** | Appels système, shell dans un conteneur, `/etc/shadow`, pod privilégié, règle propre au Campus, alertes routées |
 | **[13](13-chaine-controle-bitbucket-pipelines.md)** | **Fil rouge : la chaîne DevSecOps dans Bitbucket** | Runner auto-hébergé, secrets, Dockerfiles, configurations, image, Quality Gate SonarQube, Cosign, déploiement, pipeline empoisonné |
+| **[14](14-audits-plan-durcissement.md)** | **Fil rouge final : audits et plan de durcissement** | kube-bench (CIS k3s), `trivy k8s`, sauvegarde de k3s, quick wins, remesure, plan par vagues J+7, J+30, J+90 |
 
 ---
 

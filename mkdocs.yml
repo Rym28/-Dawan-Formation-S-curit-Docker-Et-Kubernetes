@@ -100,3 +100,4 @@ nav:
           - "Atelier 11 : Prometheus, Grafana et alertes": ateliers/11-supervision-prometheus-grafana.md
           - "Atelier 12 : Falco et alertes": ateliers/12-detection-falco-alertes.md
           - "Atelier 13 : La chaîne DevSecOps dans Bitbucket": ateliers/13-chaine-controle-bitbucket-pipelines.md
+          - "Atelier 14 : Audits et plan de durcissement": ateliers/14-audits-plan-durcissement.md

@@ -32,6 +32,7 @@ Toutes les commandes sont données : vous lisez, lancez, observez, et répondez 
 | 11 | [Supervision de sécurité : Prometheus, Grafana et alertes](ateliers/11-Supervision-Prometheus-Grafana/README.md) | 4 | 50 min |
 | 12 | [Détection d'intrusion : Falco et alertes](ateliers/12-Detection-Falco-Alertes/README.md) | 4 | 50 min |
 | 13 | [**Fil rouge** : DevSecOps, chaîne de contrôle avec Bitbucket Pipelines](ateliers/13-Chaine-Controle-Bitbucket-Pipelines/README.md) | 4 | 110 min |
+| 14 | [**Fil rouge final** : audits et plan de durcissement par étapes](ateliers/14-Audits-Plan-Durcissement/README.md) | 5 | 90 min |
 
 Les dossiers `Lab-01` à `Lab-06` (module 4) sont repris dans les ateliers 09 à 13 (le `Lab-04` dans l'atelier 11).
 
@@ -39,7 +40,7 @@ Les dossiers `Lab-01` à `Lab-06` (module 4) sont repris dans les ateliers 09 à
 
 | Chemin | Contenu |
 | :--- | :--- |
-| `ateliers/` | Les ateliers des jours 1 à 3 (00 à 13) (énoncé `README.md`, fichiers de départ `starter/`, `manifests/`, `scripts/`) et `commun/campus-depart.yaml`, le déploiement **volontairement non sécurisé** du fil rouge |
+| `ateliers/` | Les ateliers des jours 1 à 3 (00 à 14) (énoncé `README.md`, fichiers de départ `starter/`, `manifests/`, `scripts/`) et `commun/campus-depart.yaml`, le déploiement **volontairement non sécurisé** du fil rouge |
 | `campus-app/` | Sources de l'application fil rouge : backend, frontend, chart Helm. Ses mots de passe sont des valeurs de démonstration. |
 | `Lab-01` à `Lab-06` | Labs du module 4 |
 | `docs/`, `mkdocs.yml` | Site web des ateliers (MkDocs). `docs/ateliers/` et `docs/labs/` sont des copies, régénérées par `python scripts/synchroniser_docs.py` |

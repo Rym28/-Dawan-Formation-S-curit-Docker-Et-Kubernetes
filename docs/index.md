@@ -28,7 +28,7 @@ flowchart LR
     M4 --> M5["14 · Plan de durcissement"]
 ```
 
-Les ateliers publiés pour l'instant vont de 00 à 13 (jours 1 à 3).
+Les ateliers publiés pour l'instant vont de 00 à 14 (jours 1 à 3).
 
 <div class="grid cards" markdown>
 
@@ -95,6 +95,14 @@ Les ateliers publiés pour l'instant vont de 00 à 13 (jours 1 à 3).
     **Fil rouge module 4** : runner auto-hébergé, contrôles bloquants, Quality Gate SonarQube, signature Cosign, déploiement, pipeline empoisonné.
 
     [:octicons-arrow-right-24: Accéder à l'Atelier 13](ateliers/13-chaine-controle-bitbucket-pipelines.md)
+
+-   :material-clipboard-check-outline: __Atelier 14 : Audits et plan de durcissement__
+
+    ---
+
+    **Fil rouge final** : mesurer (kube-bench, `trivy k8s`, état de sécurité), sauvegarder, corriger, remesurer, puis écrire son plan par vagues.
+
+    [:octicons-arrow-right-24: Accéder à l'Atelier 14](ateliers/14-audits-plan-durcissement.md)
 
 </div>
 
