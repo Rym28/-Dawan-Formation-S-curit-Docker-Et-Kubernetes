@@ -1,0 +1,684 @@
+# Énoncé corrigé — Atelier 06 : Protéger l'accès au cluster : API server, RBAC, comptes de service et Secrets
+
+> **Corrigé** : l'énoncé de l'atelier, avec chaque trou `___` et chaque `???` rempli. Les fichiers complets sont en bas de page. Essayez d'abord seul : le corrigé sert à vérifier.
+
+### Objectifs Pédagogiques :
+* **Rappeler** RBAC : lire un rôle, tester un droit avec `kubectl auth can-i`.
+* **Vérifier** comment l'API server de k3s accueille un inconnu, et ce que vaut le kubeconfig d'administration.
+* **Exploiter**, puis **corriger**, le jeton d'un pod combiné à un binding `cluster-admin` oublié.
+* **Chiffrer** les Secrets dans la base de k3s, et le **prouver** en lisant la base.
+
+<div class="admonition note" markdown>
+<p class="admonition-title"><strong>Comment travailler</strong></p>
+
+* Ouvrez un terminal sur votre machine : `ssh lab` (Atelier 00).
+* Les commandes sont données, **sauf quelques trous `___`** à compléter. Le commentaire `#` au-dessus de la commande dit ce qu'elle doit faire.
+* Dans les fichiers YAML, remplacez chaque **`???`** : le tableau sous la consigne dit ce qu'il faut écrire.
+* Sous chaque bloc à compléter, un **Indice** replié vous met sur la piste. La réponse est dans le cours.
+* Tapez les commandes **une par une**, dans l'ordre. Chaque bloc commence par son **Objectif** : lisez-le avant de taper.
+* Le **Résultat attendu** vous dit si votre commande est juste. Bloqué ? Ouvrez l'indice, relisez le cours, puis demandez au formateur.
+* Répondez enfin aux questions.
+* L'exercice 4 **redémarre k3s** : les pods continuent de tourner, `kubectl` est indisponible une trentaine de secondes.
+
+</div>
+
+<details class="tip" markdown>
+<summary><strong>Repartir de zéro</strong></summary>
+
+Vous êtes perdu, ou un fichier est trop abîmé ? Lancez les commandes de la section **Nettoyage** (en fin d'énoncé), puis reprenez à l'**Étape 0**. Les fichiers d'origine restent intacts dans `~/formation/ateliers/06-Acces-Cluster-API-RBAC-Secrets/` : l'Étape 0 recrée votre copie de travail telle qu'au départ. Le dossier `~/livrables` n'est jamais supprimé.
+
+</details>
+
+---
+
+## Contexte Métier
+
+Lundi matin, l'hébergeur de l'Université Horizon signale 4 000 tentatives de connexion sur le port 6443 du cluster. Personne ne sait dire qui a accès à l'API, ni avec quels droits. En cherchant, l'équipe tombe sur un binding `debug-campus`, créé « pour dépanner » il y a six mois.
+
+```text
+       qui ?                         l'API server vérifie…                    et stocke dans
+  kubectl (certificat)  ──┐      1. qui êtes-vous ?   (authentification)
+  pod (jeton de compte  ──┼──►   2. avez-vous le droit ? (RBAC)       ──►   la base de k3s
+   de service)            │      3. la demande est-elle admise ?            (Secrets compris)
+  robot (rien)          ──┘         (admission, Atelier 08)
+```
+
+---
+
+## Étape 0 : Préparer le Campus
+
+**Objectif :** remettre le Campus dans son état de départ et préparer le dossier de l'atelier.
+
+**Terminal `lab`**
+
+```bash
+# Supprime un Campus laissé par un autre atelier, s'il existe (sinon, rien ne se passe) (`--ignore-not-found` : pas d'erreur s'il n'existe pas ; `--wait=true` : attend la fin de la suppression)
+kubectl delete namespace campus --ignore-not-found --wait=true
+
+# Déploie le Campus de départ (`-f` : le fichier à appliquer)
+kubectl apply -f ~/formation/ateliers/commun/campus-depart.yaml
+
+# Attend que toutes ses applications soient prêtes (`--for=condition=Available` : attend que la condition soit vraie ; `--all` : tous les objets de ce type ; `--timeout` : abandonne après ce délai)
+kubectl wait --for=condition=Available deployment --all -n campus --timeout=180s
+
+# Copie les fichiers de l'atelier dans ~/atelier06, puis s'y place
+cp -r ~/formation/ateliers/06-Acces-Cluster-API-RBAC-Secrets ~/atelier06
+cd ~/atelier06
+```
+
+---
+
+## Exercice 1 : Rappel RBAC : qui peut faire quoi, et où
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* À chaque requête, l'API vérifie **qui** la fait (un utilisateur, un groupe ou un compte de service), **quoi** (un verbe sur une ressource : `list` sur `pods`) et **où** (un namespace, ou tout le cluster).
+* Un **rôle** liste le *quoi* : `Role` pour un namespace, `ClusterRole` pour tout le cluster. Une **liaison** donne ce rôle à un *qui* : `RoleBinding`, ou `ClusterRoleBinding` pour tout le cluster.
+* Sans liaison, tout est refusé.
+
+</div>
+
+Cet exercice ne crée rien : il lit ce que k3s a déjà installé. Ces deux lectures serviront dans tout l'atelier.
+
+**a) Objectif :** lire un rôle : ce que permet `view`, le rôle « lecture seule » fourni par Kubernetes, puis `cluster-admin`.
+
+**Terminal `lab`**
+
+```bash
+# Les règles du rôle view (les 12 premières lignes) (`describe` : affiche l'objet en clair)
+kubectl describe clusterrole view | head -12
+
+# view permet-il de lire les Secrets ? (`grep -w` : le mot entier ; aucune ligne = non)
+kubectl describe clusterrole view | grep -w secrets
+
+# Les règles du rôle cluster-admin
+kubectl describe clusterrole cluster-admin
+```
+
+<div class="admonition success" markdown>
+<p class="admonition-title"><strong>Résultat attendu</strong></p>
+
+```text
+PolicyRule:
+  Resources       Non-Resource URLs  Resource Names  Verbs
+  ---------       -----------------  --------------  -----
+  bindings        []                 []              [get list watch]
+  configmaps      []                 []              [get list watch]
+  …
+  *.*             []                 []              [*]
+                  [*]                []              [*]
+```
+
+Lecture : `Resources` est la ressource visée, `Verbs` ce qu'on a le droit d'en faire (`get`, `list`, `watch` : lire ; `*` : tout, y compris `create` et `delete`).
+
+`view` : une ligne par ressource, toujours `[get list watch]` : lecture seule. Le `grep` n'affiche rien : `view` ne lit **pas** les Secrets, volontairement. `cluster-admin` tient en deux lignes de `*` : tout, sur tout.
+
+</div>
+
+**b) Objectif :** tester un droit sans tout relire, avec `kubectl auth can-i`.
+
+k3s compte plus de 80 rôles et liaisons : les lire un par un serait trop long. `kubectl auth can-i` pose directement la question à l'API.
+
+**Terminal `lab`**
+
+```bash
+# Vous : avez-vous le droit de tout faire ? ('*' '*' : tous les verbes, sur toutes les ressources)
+kubectl auth can-i '*' '*'
+
+# Le compte de service default de campus peut-il lister les pods de campus ?
+# (`--as` : pose la question à la place de ce compte ; son nom s'écrit system:serviceaccount:<namespace>:<compte>)
+kubectl auth can-i list pods -n campus --as=system:serviceaccount:campus:default
+```
+
+<div class="admonition success" markdown>
+<p class="admonition-title"><strong>Résultat attendu</strong></p>
+
+`yes`, puis `no`. Vous avez tous les droits : votre groupe, `system:masters`, reçoit le rôle `cluster-admin` (exercice 2 c). Le compte `default` n'en a aucun : aucune liaison ne le cite, donc tout lui est refusé. Retenez ce `no` : à l'exercice 3, une seule liaison va le changer.
+
+</div>
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Pour qu'un compte lise les pods d'un **seul** namespace, quels deux objets créez-vous ?
+2. Pourquoi le rôle `view` ne permet-il pas de lire les Secrets ?
+
+</div>
+
+---
+
+## Exercice 2 : L'API server vue par un attaquant
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* k3s refuse les requêtes anonymes : un robot reçoit `401`.
+* Le kubeconfig d'administration est une clé root, valable un an, **impossible à révoquer**.
+
+</div>
+
+**a) Objectif :** voir l'API server comme un robot : où écoute l'API (6443), et que répond l'API à une requête anonyme ?
+
+**Terminal `lab`**
+
+```bash
+# Montre l'adresse d'écoute de l'API server (`ss -tln` : les ports TCP en écoute, en chiffres)
+ss -tln | grep 6443
+
+# Envoie une requête sans identité à l'API (`-s` : silencieux, `-k` : accepte le certificat du lab)
+curl -sk https://127.0.0.1:6443/api
+```
+
+<div class="admonition success" markdown>
+<p class="admonition-title"><strong>Résultat attendu</strong></p>
+
+`*:6443` (toutes les adresses), puis une réponse qui contient `"code": 401`.
+
+```text
+LISTEN 0      4096               *:6443             *:*
+{
+  "kind": "Status",
+  "status": "Failure",
+  "message": "Unauthorized",
+  "reason": "Unauthorized",
+  "code": 401
+}
+```
+
+`*` : l'API écoute sur **toutes** les adresses de la machine ; `401` : elle refuse une requête **sans identité** (« qui êtes-vous ? » ; `403` voudrait dire « je sais qui vous êtes, et c'est non »).
+
+Un robot qui balaie Internet voit donc la même chose que vous : une API Kubernetes qui répond. Seul ce refus le sépare du cluster.
+
+</div>
+
+**b) Objectif :** lire votre kubeconfig d'administration : où est l'API, et avec quelle identité vous vous y présentez.
+
+Le kubeconfig est le fichier que `kubectl` lit pour parler au cluster : **où** est l'API, et **avec quelle identité** s'y présenter. Sur `lab`, c'est `~/.kube/config`, une copie du fichier que k3s crée à l'installation.
+
+**Terminal `lab`**
+
+```bash
+# Affiche le kubeconfig utilisé par kubectl (les secrets sont masqués à l'affichage)
+kubectl config view
+```
+
+<div class="admonition success" markdown>
+<p class="admonition-title"><strong>Résultat attendu</strong></p>
+
+```text
+apiVersion: v1
+clusters:
+- cluster:
+    certificate-authority-data: DATA+OMITTED
+    server: https://127.0.0.1:6443
+  name: default
+contexts:
+- context:
+    cluster: default
+    user: default
+  name: default
+current-context: default
+kind: Config
+users:
+- name: default
+  user:
+    client-certificate-data: DATA+OMITTED
+    client-key-data: DATA+OMITTED
+```
+
+`server` dit **où** est l'API (le port 6443) ; `client-certificate-data` et `client-key-data` sont **votre identité**, un certificat et sa clé : `DATA+OMITTED` les masque à l'écran, mais ils sont **en clair** dans le fichier.
+
+Le nom `default` ne dit rien de vos droits : ils sont écrits **dans** le certificat. Demandons-les à l'API.
+
+</div>
+
+**c) Objectif :** demander à l'API qui vous êtes.
+
+**Terminal `lab`**
+
+```bash
+# Demande à l'API : avec ce kubeconfig, qui suis-je ?
+kubectl auth whoami
+```
+
+<div class="admonition success" markdown>
+<p class="admonition-title"><strong>Résultat attendu</strong></p>
+
+```text
+ATTRIBUTE                                           VALUE
+Username                                            system:admin
+Groups                                              [system:masters system:authenticated]
+Extra: authentication.kubernetes.io/credential-id   [X509SHA256=…]
+```
+
+Vous êtes `system:admin`, du groupe `system:masters` : il a tous les droits, et l'API ne lui applique **aucune** règle RBAC. Elle vous a reconnu par votre certificat (`X509SHA256`), sans mot de passe.
+
+Ce certificat vaut **un an** à partir de l'installation de k3s : jusque-là, quiconque copie ce fichier est administrateur du cluster. Il n'a ni mot de passe, ni second facteur : un kubeconfig d'administration se garde comme un mot de passe. Pour une personne, on préfère un jeton **court** : `kubectl create token <compte> --duration=2h` en fabrique un qui expire seul au bout de deux heures.
+
+</div>
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Dans le résultat de `kubectl config view`, quelles lignes un attaquant doit-il voler pour devenir administrateur du cluster ? Jusqu'à quand le resterait-il ?
+2. Ce kubeconfig est copié dans une variable Bitbucket. Que faites-vous le jour où un développeur quitte l'équipe ?
+
+</div>
+
+---
+
+## Exercice 3 : Le jeton du pod et le binding oublié
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* Chaque pod reçoit par défaut un **jeton** pour parler à l'API. Seul, il ne donne presque rien.
+* Avec un seul binding trop large, il donne **tout le cluster**.
+
+</div>
+
+**a) Objectif :** mesurer ce que vaut le jeton monté dans le backend, quand un attaquant l'utilise pour demander les Secrets du système.
+
+**Terminal `lab`**
+
+```bash
+# Liste le dossier du jeton, dans le pod du backend
+kubectl exec -n campus deploy/campus-backend -- ls /var/run/secrets/kubernetes.io/serviceaccount
+
+# Affiche le script d'attaque (il est commenté)
+cat scripts/voler-jeton.sh
+
+# Lance l'attaque
+bash scripts/voler-jeton.sh
+```
+
+Ce que fait `voler-jeton.sh` :
+
+| Étape du script | Ce qu'elle fait | Pourquoi |
+| :--- | :--- | :--- |
+| 1. Entrer | `kubectl exec` dans le pod du backend | l'attaquant qui a pris l'application est déjà là |
+| 2. Jeton | lit `/var/run/secrets/kubernetes.io/serviceaccount/token`, monté automatiquement dans le pod | la carte d'identité du pod auprès de l'API |
+| 3. Appel | `curl` vers l'API, avec ce jeton, pour lister les Secrets de `kube-system` | mesurer ce que vaut ce jeton |
+| 4. Affichage | `jq` : le message de refus, ou le nom des Secrets obtenus | refus = jeton sans droit ; des noms = fuite |
+
+<div class="admonition success" markdown>
+<p class="admonition-title"><strong>Résultat attendu</strong></p>
+
+`ca.crt  namespace  token`, puis `secrets is forbidden: User "system:serviceaccount:campus:default" cannot list…`. Le compte `default` n'a pas de droits.
+
+</div>
+
+**b) Objectif :** comprendre l'effet d'un seul binding trop large : créer le binding « de dépannage », puis rejouer l'attaque.
+
+Le jeton du pod n'a aucun droit : l'attaque échoue. Mais un jour, pour dépanner vite, un collègue donne `cluster-admin` au compte `default` de `campus`, « juste le temps de régler un problème ». Jouez ce collègue, puis rejouez la même attaque.
+
+**Terminal `lab`**
+
+```bash
+# VOLONTAIREMENT NON SÉCURISÉ — démonstration : donne cluster-admin au compte default de campus (`--clusterrole` : le rôle donné ; `--serviceaccount` : le compte qui le reçoit (namespace:nom))
+kubectl create clusterrolebinding debug-campus --clusterrole=cluster-admin --serviceaccount=campus:default
+
+# Relance la même attaque
+bash scripts/voler-jeton.sh
+```
+
+<div class="admonition success" markdown>
+<p class="admonition-title"><strong>Résultat attendu</strong></p>
+
+la liste des Secrets du système, dont `k3s-serving` (le certificat et la clé du serveur).
+
+</div>
+
+**c) Objectif :** détecter le problème comme un auditeur, sans passer par le pod.
+
+L'attaque a marché. Un auditeur, lui, ne pirate pas le pod : il pose la question à l'API (`kubectl auth can-i`), puis relit les liaisons qui donnent `cluster-admin`.
+
+**Terminal `lab`**
+
+```bash
+# À compléter : le compte de service « default » du namespace campus peut-il lire les Secrets de kube-system ?
+kubectl auth can-i list secrets -n kube-system --as=system:serviceaccount:campus:default
+
+# Liste les bindings qui donnent cluster-admin, et à qui
+kubectl get clusterrolebindings -o wide | grep -w cluster-admin
+```
+
+<details class="tip" markdown>
+<summary><strong>Indice</strong></summary>
+
+* `--as` emprunte une identité. Un compte de service s'écrit `system:serviceaccount:` suivi du namespace, de deux-points, puis du nom du compte.
+* La slide des commandes kubectl utiles en sécurité montre un exemple complet avec `auth can-i … --as=`.
+
+</details>
+
+<div class="admonition success" markdown>
+<p class="admonition-title"><strong>Résultat attendu</strong></p>
+
+`yes`, puis plusieurs lignes : toutes les liaisons qui donnent le rôle `cluster-admin`.
+
+`cluster-admin` (groupe `system:masters` : votre kubeconfig, exercice 2 c) et `helm-kube-system-…` (k3s, pour installer Traefik) sont normales. `debug-campus` ne l'est **pas** : elle donne tous les droits du cluster au compte `campus/default`, celui d'une **application**.
+
+La colonne `ROLE` dit quel rôle est donné ; les colonnes `USERS`, `GROUPS` et `SERVICEACCOUNTS` disent à qui. Un auditeur repère la ligne suspecte : un compte qui n'appartient pas au système.
+
+</div>
+
+![Terminal lab : le jeton volé est refusé, puis lit les secrets de kube-system une fois le binding cluster-admin créé](../ateliers/images/atelier06-01-jeton-vole-cluster-admin.png)
+
+**d) Objectif :** corriger : supprimer le binding de dépannage.
+
+Le coupable est trouvé : la liaison `debug-campus`. On la supprime d'abord. Puis on traite la cause : le backend utilise le compte `default`, partagé par tous les pods du namespace, et reçoit un jeton dont il n'a pas besoin. On lui donne un compte à lui, sans droit et sans jeton.
+
+**Terminal `lab`**
+
+```bash
+# À compléter : supprime le binding de dépannage (le type d'objet que vous avez créé plus haut)
+kubectl delete clusterrolebinding debug-campus
+```
+
+<details class="tip" markdown>
+<summary><strong>Indice</strong></summary>
+
+* Le binding a été créé par `kubectl create clusterrolebinding debug-campus …` : on le supprime avec le même type d'objet.
+
+</details>
+
+<div class="admonition success" markdown>
+<p class="admonition-title"><strong>Résultat attendu</strong></p>
+
+`clusterrolebinding.rbac.authorization.k8s.io "debug-campus" deleted` : le compte `default` n'a plus aucun droit sur le cluster.
+
+</div>
+
+**e) Objectif :** donner au backend un compte dédié, sans droit et sans jeton : compléter son fichier.
+
+**Terminal `lab`**
+
+```bash
+# Ouvre le fichier dans l'éditeur micro
+micro manifests/sa-campus-backend.yaml
+```
+
+**À faire :** dans `micro`, remplacez le `???`, puis enregistrez (Ctrl+S) et quittez (Ctrl+Q). Ne touchez pas aux espaces en début de ligne.
+
+| Ligne | Remplacez `???` par |
+| :--- | :--- |
+| `automountServiceAccountToken: ???` | le backend n'appelle jamais l'API : **aucun** jeton ne doit être monté dans ses pods |
+
+<details class="tip" markdown>
+<summary><strong>Indice</strong></summary>
+
+* `automountServiceAccountToken` est un interrupteur : il attend `true` ou `false`.
+
+</details>
+
+<details class="tip" markdown>
+<summary><strong>Indice : le squelette du fichier</strong></summary>
+
+```yaml
+# Atelier 06 — Identité dédiée du backend du Campus
+# Le backend n'appelle jamais l'API Kubernetes : son compte de service
+# n'a aucun droit (aucun RoleBinding) et aucun jeton n'est monté dans ses pods.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: campus-backend
+  namespace: campus
+  labels:
+    app.kubernetes.io/name: campus-backend
+automountServiceAccountToken: false
+```
+
+</details>
+
+**f) Objectif :** créer le compte et le donner au backend.
+
+**Terminal `lab`**
+
+```bash
+# Vérifie qu'il ne reste aucun ??? (le résultat doit être 0)
+grep -c '???' manifests/sa-campus-backend.yaml
+
+# Crée le compte
+kubectl apply -f manifests/sa-campus-backend.yaml
+
+# Le backend utilise désormais ce compte, ses pods sont recréés (`deployment campus-backend` : le Deployment visé ; le dernier `campus-backend` : le compte qu'il utilisera)
+kubectl set serviceaccount deployment campus-backend campus-backend -n campus
+
+# Attend que les nouveaux pods du backend soient prêts (`--timeout` : abandonne après ce délai)
+kubectl rollout status deployment/campus-backend -n campus --timeout=180s
+```
+
+<div class="admonition success" markdown>
+<p class="admonition-title"><strong>Résultat attendu</strong></p>
+
+`0`, `serviceaccount/campus-backend created`, puis `deployment.apps/campus-backend serviceaccount updated`, puis `deployment "campus-backend" successfully rolled out` : le backend a redémarré avec son nouveau compte.
+
+</div>
+
+**g) Objectif :** retirer aussi le jeton du compte `default`.
+
+Le backend a maintenant son propre compte, sans jeton. Mais les autres pods de `campus`, et ceux qu'on créera demain, utilisent encore le compte `default`, qui, lui, reçoit toujours un jeton. On le lui retire aussi.
+
+**Terminal `lab`**
+
+```bash
+# Plus de jeton automatique pour le compte default de campus (`-p` : la modification à appliquer, en JSON)
+kubectl patch serviceaccount default -n campus -p '{"automountServiceAccountToken":false}'
+```
+
+<div class="admonition success" markdown>
+<p class="admonition-title"><strong>Résultat attendu</strong></p>
+
+`serviceaccount/default patched` : les pods lancés désormais avec ce compte ne recevront plus de jeton. Ceux qui tournent déjà gardent le leur jusqu'à leur redémarrage : un jeton se monte au démarrage du pod.
+
+</div>
+
+**h) Objectif :** prouver que la correction tient, et que le Campus fonctionne toujours.
+
+Le binding est supprimé, le backend a son propre compte, et le compte `default` n'a plus de jeton. Reste à le prouver, et à vérifier qu'on n'a rien cassé.
+
+**Terminal `lab`**
+
+```bash
+# Le dossier du jeton n'existe plus dans le pod
+kubectl exec -n campus deploy/campus-backend -- ls /var/run/secrets/kubernetes.io/serviceaccount
+
+# Le compte default ne lit plus les Secrets
+kubectl auth can-i list secrets -n kube-system --as=system:serviceaccount:campus:default
+
+# Non-régression : le backend tourne désormais SANS jeton. Le Campus fonctionne-t-il encore ?
+# (-s : sans barre de progression ; -i : affiche aussi l'en-tête HTTP de la réponse ;
+#  head -1 : ne garde que la 1re ligne, celle qui donne le code de retour)
+curl -s -i localhost:30080/api/dashboard | head -1
+```
+
+<div class="admonition success" markdown>
+<p class="admonition-title"><strong>Résultat attendu</strong></p>
+
+`No such file or directory`, `no`, puis `HTTP/1.1 200`. Ce `200` est la preuve attendue : le backend n'avait jamais besoin de parler à l'API Kubernetes, on pouvait donc lui retirer son jeton sans rien casser. (Un `504` ? Le nouveau backend démarre encore : attendez 20 secondes et relancez le dernier `curl`.)
+
+</div>
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. Sur **votre** cluster de production, savez-vous justifier chaque ligne de `kubectl get clusterrolebindings -o wide | grep -w cluster-admin` ?
+2. Lesquelles de vos applications ont réellement besoin de parler à l'API Kubernetes ?
+
+</div>
+
+---
+
+## Exercice 4 : Chiffrer les Secrets dans la base de k3s
+
+<div class="admonition abstract" markdown>
+<p class="admonition-title"><strong>Ce que vous allez comprendre</strong></p>
+
+* Par défaut, k3s range les Secrets **en clair** dans sa base : une sauvegarde volée suffit.
+* Le réglage `secrets-encryption` les chiffre ; les Secrets déjà créés doivent être **réécrits**.
+
+</div>
+
+**a) Objectif :** prouver qu'un Secret est lisible **directement dans le fichier** de la base de k3s, sans passer par l'API.
+
+**Terminal `lab`**
+
+```bash
+# Lit le Secret dans la base de k3s (lecture seule)
+sudo bash scripts/lire-secret-brut.sh campus campus-postgres-secret
+```
+
+Ce que fait `lire-secret-brut.sh` :
+
+| Étape du script | Ce qu'elle fait | Pourquoi |
+| :--- | :--- | :--- |
+| 1. Ouvrir la base | lit le fichier `/var/lib/rancher/k3s/server/db/state.db` avec `sqlite3` (d'où `sudo`) | k3s y range tous les objets du cluster : c'est son « etcd » |
+| 2. Trouver le Secret | prend la ligne `/registry/secrets/campus/campus-postgres-secret`, dans sa version la plus récente | chaque objet a une ligne par modification |
+| 3. Afficher | le début de la valeur, puis les suites de caractères lisibles qu'elle contient | voir si la valeur est en clair, ou chiffrée |
+
+Le script ne passe **pas** par l'API : ni identité, ni RBAC. Il suffit d'être root sur la machine, ou d'avoir une copie du fichier (une sauvegarde, par exemple).
+
+<div class="admonition success" markdown>
+<p class="admonition-title"><strong>Résultat attendu</strong></p>
+
+`campus_secure_password` apparaît dans les « Textes lisibles ».
+
+</div>
+
+**b) Objectif :** activer le chiffrement des Secrets (k3s redémarre, environ 30 secondes).
+
+Le mot de passe est lisible dans le fichier de la base : quiconque copie ce fichier, ou une sauvegarde, le lit. On active le chiffrement.
+
+**Terminal `lab`**
+
+```bash
+# Affiche le script (il est commenté)
+cat scripts/activer-chiffrement.sh
+
+# Active le chiffrement et redémarre k3s
+bash scripts/activer-chiffrement.sh
+```
+
+Ce que fait `activer-chiffrement.sh` :
+
+| Étape du script | Ce qu'elle fait | Pourquoi |
+| :--- | :--- | :--- |
+| 1. Réglage | ajoute `secrets-encryption: true` à `/etc/rancher/k3s/config.yaml`, s'il n'y est pas déjà | le reste de la configuration est conservé |
+| 2. Redémarrage | `sudo systemctl restart k3s` | k3s ne lit sa configuration qu'au démarrage ; les pods continuent de tourner |
+| 3. Attente | relance `kubectl get nodes` jusqu'à ce que l'API réponde | environ 30 secondes |
+| 4. État | `sudo k3s secrets-encrypt status` | vérifier que le chiffrement est actif ; les Secrets déjà créés restent en clair tant qu'on ne les réécrit pas |
+
+<div class="admonition success" markdown>
+<p class="admonition-title"><strong>Résultat attendu</strong></p>
+
+`secrets-encryption: true`, `L'API répond.`, puis `Encryption Status: Enabled`.
+
+</div>
+
+**c) Objectif :** chiffrer aussi les Secrets déjà créés en les réécrivant, puis relire la base.
+
+Le chiffrement est actif, mais seulement pour les Secrets écrits à partir de maintenant. Ceux qui existent déjà restent en clair dans la base.
+
+**Terminal `lab`**
+
+```bash
+# À compléter : relit tous les Secrets et les réécrit tels quels (l'API les enregistre alors chiffrés)
+kubectl get secrets -A -o json | kubectl replace -f - > /dev/null
+
+# Relit le Secret dans la base de k3s
+sudo bash scripts/lire-secret-brut.sh campus campus-postgres-secret
+```
+
+<details class="tip" markdown>
+<summary><strong>Indice</strong></summary>
+
+* On ne crée rien et on ne modifie aucune valeur : on **remplace** chaque Secret par lui-même. La slide « Les Secrets de k3s : chiffrer, puis réécrire » donne la commande.
+
+</details>
+
+<details class="success" markdown>
+<summary><strong>Résultat attendu</strong></summary>
+
+```text
+Début de la valeur : b'k8s:enc:aescbc:v1:aescbckey:\x8f\x1a…'
+Textes lisibles     : ['k8s:enc:aescbc:v1:aescbckey:']
+```
+
+Un message `Conflict` sur `k3s-serving` est sans gravité : k3s vient de réécrire ce Secret lui-même, donc déjà chiffré.
+
+Par l'API, en revanche, rien ne change : `kubectl get secret` rend toujours la valeur, en **base64**, un simple encodage que `base64 -d` défait sans clé. Le chiffrement protège le **fichier** de la base ; qui lit le Secret par l'API, c'est le RBAC qui le décide.
+
+</details>
+
+![Terminal lab : dans la base de k3s, le secret est lisible en clair, puis illisible (k8s:enc:aescbc) après chiffrement](../ateliers/images/atelier06-03-etcd-avant-apres-chiffrement.png)
+
+<div class="admonition question" markdown>
+<p class="admonition-title"><strong>À vous de répondre</strong></p>
+
+1. La clé de chiffrement est dans `/var/lib/rancher/k3s/server/cred/encryption-config.json`, sur la même machine. Contre quoi le chiffrement protège-t-il, et contre quoi ne protège-t-il pas ?
+2. Sur votre k3s à plusieurs serveurs, sur quelles machines faut-il activer ce réglage ?
+
+</div>
+
+---
+
+## À retenir
+
+* L'API server **authentifie** (k3s refuse l'anonyme), **autorise** (RBAC), puis **admet**. Le kubeconfig d'administration est une clé root, non révocable.
+* Un pod n'a besoin d'un jeton que s'il parle à l'API : sinon, **compte dédié, sans jeton monté, sans droit**. Un binding `cluster-admin` se justifie ligne par ligne.
+* Un accès humain : une identité par personne, un jeton **court** (`kubectl create token … --duration=2h`), jamais le kubeconfig d'administration. Écrire les rôles de chaque équipe, c'est l'Atelier 08.
+* `secrets-encryption: true`, puis **réécrire** les Secrets existants.
+
+L'Atelier 07 s'occupe de ce qui reste ouvert : ce qu'un pod peut faire sur son nœud, et qui il peut joindre sur le réseau.
+
+---
+
+## Critères de Validation (Checklist)
+
+- [ ] Vous savez lire un rôle, une liaison, et tester un droit avec `kubectl auth can-i`.
+- [ ] Vous avez lu les Secrets de `kube-system` avec le jeton du pod, puis l'avez rendu impossible.
+- [ ] Le backend tourne sous le compte `campus-backend`, sans jeton monté.
+- [ ] La base de k3s ne montre plus `campus_secure_password` en clair.
+
+---
+
+## Nettoyage
+
+Le chiffrement des Secrets **reste activé** : c'est le bon réglage.
+
+**Objectif :** remettre la machine propre : binding, Campus (comptes et rôles compris) et dossier de l'atelier.
+
+**Terminal `lab`**
+
+```bash
+# Supprime le binding de dépannage, s'il existe encore
+kubectl delete clusterrolebinding debug-campus --ignore-not-found
+
+# Supprime le namespace campus et tout ce qu'il contient
+kubectl delete namespace campus
+
+# Supprime le dossier de l'atelier (`-rf` : supprime le dossier et tout son contenu, sans confirmation)
+rm -rf ~/atelier06
+```
+
+
+---
+
+## Fichiers complets
+
+**`sa-campus-backend.yaml`**
+
+````yaml
+# Atelier 06 — Identité dédiée du backend du Campus
+# Le backend n'appelle jamais l'API Kubernetes : son compte de service
+# n'a aucun droit (aucun RoleBinding) et aucun jeton n'est monté dans ses pods.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: campus-backend
+  namespace: campus
+  labels:
+    app.kubernetes.io/name: campus-backend
+automountServiceAccountToken: false
+````

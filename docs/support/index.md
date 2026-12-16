@@ -1,21 +1,21 @@
 # Support de cours
 
-Le support de la **partie cours**, en lecture seule. Jour 1 : les rappels, le module 1 (les risques) et le module 2 (images, registre, analyse). Jour 2 : le module 3 (le cluster) et le début du module 4 (analyse statique, journaux). Jour 3 : la suite du module 4 (métriques et alertes, sécurité à l'exécution, chaîne DevSecOps). Chaque partie se termine par la slide de son atelier.
+Le support de la **partie cours**, en lecture seule. Jour 1 : les rappels, le module 1 (les risques) et le module 2 (images, registre, analyse). Jour 2 : le module 3 (le cluster) et le début du module 4 (analyse statique, journaux). Jour 3 : la suite du module 4 (métriques et alertes, sécurité à l'exécution, chaîne DevSecOps), puis le module 5 (limiter l'impact, améliorer en continu) et l'activité finale. Chaque partie se termine par la slide de son atelier ou de son activité.
 
 ---
 
 ## Support de présentation
 
-Le support (170 diapositives : 1 à 102 pour le jour 1, 103 à 154 pour le jour 2, 155 à 170 pour le jour 3) se consulte ci-dessous. Naviguez avec les boutons ou les flèches du clavier (cliquez d'abord sur la visionneuse).
+Le support (185 diapositives : 1 à 102 pour le jour 1, 103 à 154 pour le jour 2, 155 à 185 pour le jour 3) se consulte ci-dessous. Naviguez avec les boutons ou les flèches du clavier (cliquez d'abord sur la visionneuse).
 
-<a class="md-button" href="support-securite-docker-kubernetes.pdf" download>Télécharger le support (PDF, 1,4 Mo)</a>
+<a class="md-button" href="support-securite-docker-kubernetes.pdf" download>Télécharger le support (PDF, 1,6 Mo)</a>
 
-<div id="slide-viewer" class="slide-viewer" tabindex="0" data-total="170" data-base="slides/">
+<div id="slide-viewer" class="slide-viewer" tabindex="0" data-total="185" data-base="slides/">
   <div class="sv-stage"><img class="sv-img" src="slides/slide-001.webp" alt="Diapositive 1" draggable="false"></div>
   <div class="sv-bar">
     <button type="button" class="sv-first md-button" title="Première diapositive">⏮</button>
     <button type="button" class="sv-prev md-button" title="Précédente">◀</button>
-    <span class="sv-count"><input class="sv-input" type="number" min="1" value="1" aria-label="Numéro de diapositive"> / <span class="sv-total">170</span></span>
+    <span class="sv-count"><input class="sv-input" type="number" min="1" value="1" aria-label="Numéro de diapositive"> / <span class="sv-total">185</span></span>
     <button type="button" class="sv-next md-button" title="Suivante">▶</button>
     <button type="button" class="sv-full md-button" title="Plein écran">⛶</button>
   </div>
@@ -52,3 +52,4 @@ Le support (170 diapositives : 1 à 102 pour le jour 1, 103 à 154 pour le jour 
 | **Module 4, partie 3** : de la métrique à l'alerte (Prometheus) | 155 à 156 | [Atelier 11](../ateliers/11-supervision-prometheus-grafana.md) |
 | **Module 4, partie 4** : sécurité à l'exécution (Falco) | 157 à 159 | [Atelier 12](../ateliers/12-detection-falco-alertes.md) |
 | **Module 4, partie 5** : chaîne DevSecOps, provenance (Cosign), pipeline empoisonné, quiz | 160 à 170 | [Atelier 13](../ateliers/13-chaine-controle-bitbucket-pipelines.md) |
+| **Module 5** : limiter l'impact d'une compromission, audits, plan par vagues ; activité « Comité de sécurité, lundi 9 h » | 171 à 185 | Activité en groupe (slides 182 à 184) ; plan complet : [Atelier 14](../ateliers/14-audits-plan-durcissement.md) |

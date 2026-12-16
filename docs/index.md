@@ -28,7 +28,7 @@ flowchart LR
     M4 --> M5["14 · Plan de durcissement"]
 ```
 
-Les ateliers publiés pour l'instant vont de 00 à 14 (jours 1 à 3).
+Les ateliers publiés pour l'instant vont de 00 à 14 (jours 1 à 3). Les corrigés (01 à 14) sont dans le menu **Corrigés** : faites d'abord l'atelier, puis vérifiez.
 
 <div class="grid cards" markdown>
 

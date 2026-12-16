@@ -101,3 +101,19 @@ nav:
           - "Atelier 12 : Falco et alertes": ateliers/12-detection-falco-alertes.md
           - "Atelier 13 : La chaîne DevSecOps dans Bitbucket": ateliers/13-chaine-controle-bitbucket-pipelines.md
           - "Atelier 14 : Audits et plan de durcissement": ateliers/14-audits-plan-durcissement.md
+  - Corrigés:
+      - Vue d'Ensemble: corriges/index.md
+      - "Corrigé 01 : Rappels Docker": corriges/01-rappels-docker.md
+      - "Corrigé 02 : Rappels Kubernetes sur k3s": corriges/02-rappels-kubernetes-k3s.md
+      - "Corrigé 03 : Analyser les risques d'une architecture": corriges/03-analyser-risques-architecture.md
+      - "Corrigé 04 : Durcir le Dockerfile et l'exécution Docker": corriges/04-durcir-image-execution-docker.md
+      - "Corrigé 05 : Valider l'image et la déployer": corriges/05-registre-prive-politique-analyse.md
+      - "Corrigé 06 : Accès au cluster, RBAC et Secrets": corriges/06-acces-cluster-api-rbac-secrets.md
+      - "Corrigé 07 : Pods durcis et NetworkPolicies": corriges/07-pod-security-networkpolicies.md
+      - "Corrigé 08 : RBAC, réseau et Gatekeeper": corriges/08-modele-rbac-netpol-gatekeeper.md
+      - "Corrigé 09 : Analyse statique": corriges/09-analyse-statique-manifests-helm-terraform.md
+      - "Corrigé 10 : Journal d'audit et Loki": corriges/10-journaux-audit-loki.md
+      - "Corrigé 11 : Prometheus, Grafana et alertes": corriges/11-supervision-prometheus-grafana.md
+      - "Corrigé 12 : Falco et alertes": corriges/12-detection-falco-alertes.md
+      - "Corrigé 13 : La chaîne DevSecOps dans Bitbucket": corriges/13-chaine-controle-bitbucket-pipelines.md
+      - "Corrigé 14 : Audits et plan de durcissement": corriges/14-audits-plan-durcissement.md
