@@ -320,7 +320,7 @@ sudo bash scripts/enquete-audit.sh porte-derobee
 {"quand":"07:29:40","qui":"system:admin","verbe":"delete","pour":null}
 ```
 
-Heures en UTC. Le binding a disparu du cluster, **pas** du journal.
+Heures en UTC. Une ligne `get` de `system:admin` peut suivre le `delete` : c'est `kubectl delete` qui vérifie que le binding a bien disparu. Le binding a disparu du cluster, **pas** du journal.
 
 </details>
 
