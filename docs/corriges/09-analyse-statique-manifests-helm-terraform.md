@@ -1,5 +1,8 @@
 # Énoncé corrigé — Atelier 09 : Analyse statique des manifests, du chart Helm et du Terraform
 
+[:material-download: Télécharger ce corrigé (PDF)](../telechargements/corriges/Corrige-09-Analyse-Statique-Manifests-Helm-Terraform.pdf){ .md-button download="Corrige-09-Analyse-Statique-Manifests-Helm-Terraform.pdf" }
+
+
 > **Corrigé** : l'énoncé de l'atelier, avec chaque trou `___` et chaque `???` rempli. Les fichiers complets sont en bas de page. Essayez d'abord seul : le corrigé sert à vérifier.
 
 ### Objectifs Pédagogiques :

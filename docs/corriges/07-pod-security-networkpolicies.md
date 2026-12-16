@@ -1,5 +1,8 @@
 # Énoncé corrigé — Atelier 07 : Durcir les pods et cloisonner le réseau
 
+[:material-download: Télécharger ce corrigé (PDF)](../telechargements/corriges/Corrige-07-Pod-Security-NetworkPolicies.pdf){ .md-button download="Corrige-07-Pod-Security-NetworkPolicies.pdf" }
+
+
 > **Corrigé** : l'énoncé de l'atelier, avec chaque trou `___` et chaque `???` rempli. Les fichiers complets sont en bas de page. Essayez d'abord seul : le corrigé sert à vérifier.
 
 ### Objectifs Pédagogiques :

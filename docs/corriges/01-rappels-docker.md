@@ -1,5 +1,8 @@
 # Énoncé corrigé — Atelier 01 : Rappels Docker par la pratique
 
+[:material-download: Télécharger ce corrigé (PDF)](../telechargements/corriges/Corrige-01-Rappels-Docker.pdf){ .md-button download="Corrige-01-Rappels-Docker.pdf" }
+
+
 > **Corrigé** : l'énoncé de l'atelier, avec chaque trou `___` et chaque `???` rempli. Les fichiers complets sont en bas de page. Essayez d'abord seul : le corrigé sert à vérifier.
 
 ### Objectifs Pédagogiques :

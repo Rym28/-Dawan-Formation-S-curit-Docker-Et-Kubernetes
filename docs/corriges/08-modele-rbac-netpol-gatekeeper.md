@@ -1,5 +1,8 @@
 # Énoncé corrigé — Atelier 08 : RBAC, réseau et Gatekeeper
 
+[:material-download: Télécharger ce corrigé (PDF)](../telechargements/corriges/Corrige-08-Modele-RBAC-NetPol-Gatekeeper.pdf){ .md-button download="Corrige-08-Modele-RBAC-NetPol-Gatekeeper.pdf" }
+
+
 > **Corrigé** : l'énoncé de l'atelier, avec chaque trou `___` et chaque `???` rempli. Les fichiers complets sont en bas de page. Essayez d'abord seul : le corrigé sert à vérifier.
 
 ### Objectifs Pédagogiques :

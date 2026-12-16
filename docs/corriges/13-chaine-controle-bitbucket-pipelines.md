@@ -1,5 +1,8 @@
 # Énoncé corrigé — Atelier 13 : DevSecOps, une chaîne de contrôle de la build à la production (Bitbucket Pipelines)
 
+[:material-download: Télécharger ce corrigé (PDF)](../telechargements/corriges/Corrige-13-Chaine-Controle-Bitbucket-Pipelines.pdf){ .md-button download="Corrige-13-Chaine-Controle-Bitbucket-Pipelines.pdf" }
+
+
 > **Corrigé** : l'énoncé de l'atelier, avec chaque trou `___` et chaque `???` rempli. Les fichiers complets sont en bas de page. Essayez d'abord seul : le corrigé sert à vérifier.
 
 ### Objectifs Pédagogiques :

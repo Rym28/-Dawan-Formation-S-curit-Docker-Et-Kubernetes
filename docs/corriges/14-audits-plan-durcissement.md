@@ -1,5 +1,8 @@
 # Énoncé corrigé — Atelier 14 : Construire un plan de durcissement par étapes
 
+[:material-download: Télécharger ce corrigé (PDF)](../telechargements/corriges/Corrige-14-Audits-Plan-Durcissement.pdf){ .md-button download="Corrige-14-Audits-Plan-Durcissement.pdf" }
+
+
 > **Corrigé** : l'énoncé de l'atelier, avec chaque trou `___` et chaque `???` rempli. Les fichiers complets sont en bas de page. Essayez d'abord seul : le corrigé sert à vérifier.
 
 ### Objectifs Pédagogiques :

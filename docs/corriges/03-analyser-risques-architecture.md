@@ -1,5 +1,8 @@
 # Énoncé corrigé — Atelier 03 : Analyser une architecture conteneurisée et lister ses risques
 
+[:material-download: Télécharger ce corrigé (PDF)](../telechargements/corriges/Corrige-03-Analyser-Risques-Architecture.pdf){ .md-button download="Corrige-03-Analyser-Risques-Architecture.pdf" }
+
+
 > **Corrigé** : l'énoncé de l'atelier, avec chaque trou `___` et chaque `???` rempli. Les fichiers complets sont en bas de page. Essayez d'abord seul : le corrigé sert à vérifier.
 
 ### Objectifs Pédagogiques :

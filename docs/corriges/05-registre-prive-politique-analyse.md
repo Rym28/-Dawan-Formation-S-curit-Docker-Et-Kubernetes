@@ -1,5 +1,8 @@
 # Énoncé corrigé — Atelier 05 : Valider l'image et la déployer : registre privé, analyse, pipeline et politique
 
+[:material-download: Télécharger ce corrigé (PDF)](../telechargements/corriges/Corrige-05-Registre-Prive-Politique-Analyse.pdf){ .md-button download="Corrige-05-Registre-Prive-Politique-Analyse.pdf" }
+
+
 > **Corrigé** : l'énoncé de l'atelier, avec chaque trou `___` et chaque `???` rempli. Les fichiers complets sont en bas de page. Essayez d'abord seul : le corrigé sert à vérifier.
 
 ### Objectifs Pédagogiques :

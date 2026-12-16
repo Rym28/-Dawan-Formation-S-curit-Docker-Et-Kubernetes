@@ -1,5 +1,8 @@
 # Énoncé corrigé — Atelier 12 : Détecter une intrusion : Falco et alertes
 
+[:material-download: Télécharger ce corrigé (PDF)](../telechargements/corriges/Corrige-12-Detection-Falco-Alertes.pdf){ .md-button download="Corrige-12-Detection-Falco-Alertes.pdf" }
+
+
 > **Corrigé** : l'énoncé de l'atelier, avec chaque trou `___` et chaque `???` rempli. Les fichiers complets sont en bas de page. Essayez d'abord seul : le corrigé sert à vérifier.
 
 ### Objectifs Pédagogiques :

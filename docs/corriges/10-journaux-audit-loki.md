@@ -1,5 +1,8 @@
 # Énoncé corrigé — Atelier 10 : Centraliser les journaux de sécurité : audit de l'API server et Loki
 
+[:material-download: Télécharger ce corrigé (PDF)](../telechargements/corriges/Corrige-10-Journaux-Audit-Loki.pdf){ .md-button download="Corrige-10-Journaux-Audit-Loki.pdf" }
+
+
 > **Corrigé** : l'énoncé de l'atelier, avec chaque trou `___` et chaque `???` rempli. Les fichiers complets sont en bas de page. Essayez d'abord seul : le corrigé sert à vérifier.
 
 ### Objectifs Pédagogiques :

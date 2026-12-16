@@ -1,5 +1,8 @@
 # Énoncé corrigé — Atelier 11 : Superviser la sécurité : Prometheus, Grafana et alertes
 
+[:material-download: Télécharger ce corrigé (PDF)](../telechargements/corriges/Corrige-11-Supervision-Prometheus-Grafana.pdf){ .md-button download="Corrige-11-Supervision-Prometheus-Grafana.pdf" }
+
+
 > **Corrigé** : l'énoncé de l'atelier, avec chaque trou `___` et chaque `???` rempli. Les fichiers complets sont en bas de page. Essayez d'abord seul : le corrigé sert à vérifier.
 
 ### Objectifs Pédagogiques :

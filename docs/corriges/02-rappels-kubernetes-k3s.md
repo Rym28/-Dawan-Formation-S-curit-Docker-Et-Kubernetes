@@ -1,5 +1,8 @@
 # Énoncé corrigé — Atelier 02 : Rappels Kubernetes par la pratique sur k3s
 
+[:material-download: Télécharger ce corrigé (PDF)](../telechargements/corriges/Corrige-02-Rappels-Kubernetes-k3s.pdf){ .md-button download="Corrige-02-Rappels-Kubernetes-k3s.pdf" }
+
+
 > **Corrigé** : l'énoncé de l'atelier, avec chaque trou `___` et chaque `???` rempli. Les fichiers complets sont en bas de page. Essayez d'abord seul : le corrigé sert à vérifier.
 
 ### Objectifs Pédagogiques :

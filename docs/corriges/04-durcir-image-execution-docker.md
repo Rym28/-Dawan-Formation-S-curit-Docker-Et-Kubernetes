@@ -1,5 +1,8 @@
 # Énoncé corrigé — Atelier 04 : Durcir le Dockerfile et l'exécution d'un conteneur Docker
 
+[:material-download: Télécharger ce corrigé (PDF)](../telechargements/corriges/Corrige-04-Durcir-Image-Execution-Docker.pdf){ .md-button download="Corrige-04-Durcir-Image-Execution-Docker.pdf" }
+
+
 > **Corrigé** : l'énoncé de l'atelier, avec chaque trou `___` et chaque `???` rempli. Les fichiers complets sont en bas de page. Essayez d'abord seul : le corrigé sert à vérifier.
 
 ### Objectifs Pédagogiques :
