@@ -28,7 +28,7 @@ flowchart LR
     M4 --> M5["14 · Plan de durcissement"]
 ```
 
-Les ateliers publiés pour l'instant sont ceux des **jours 1 et 2**, de 00 à 10.
+Les ateliers publiés pour l'instant vont de 00 à 13 (jours 1 à 3).
 
 <div class="grid cards" markdown>
 
@@ -79,6 +79,22 @@ Les ateliers publiés pour l'instant sont ceux des **jours 1 et 2**, de 00 à 10
     Analyse statique des manifests, du chart Helm et de Terraform ; journal d'audit de l'API server et Loki.
 
     [:octicons-arrow-right-24: Accéder à l'Atelier 09](ateliers/09-analyse-statique-manifests-helm-terraform.md)
+
+-   :material-bell-alert-outline: __Ateliers 11 et 12 : Supervision et détection__
+
+    ---
+
+    Métriques et alertes Prometheus, tableau de bord Grafana ; détection d'intrusion avec Falco et alertes routées.
+
+    [:octicons-arrow-right-24: Accéder à l'Atelier 11](ateliers/11-supervision-prometheus-grafana.md)
+
+-   :material-source-branch-check: __Atelier 13 : La chaîne DevSecOps__
+
+    ---
+
+    **Fil rouge module 4** : runner auto-hébergé, contrôles bloquants, Quality Gate SonarQube, signature Cosign, déploiement, pipeline empoisonné.
+
+    [:octicons-arrow-right-24: Accéder à l'Atelier 13](ateliers/13-chaine-controle-bitbucket-pipelines.md)
 
 </div>
 

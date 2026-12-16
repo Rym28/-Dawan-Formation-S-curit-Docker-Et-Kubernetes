@@ -41,9 +41,17 @@ Chaque atelier commence par une **étape 0** qui remet en place ce dont il a bes
 | :---: | :--- | :--- |
 | **[06](06-acces-cluster-api-rbac-secrets.md)** | **Accès au cluster, RBAC et Secrets** | Rappel RBAC (`auth can-i`), port 6443 et `401`, jeton de ServiceAccount, binding cluster-admin, chiffrement des Secrets |
 | **[07](07-pod-security-networkpolicies.md)** | **Pods durcis et NetworkPolicies** | Pod privilégié, Pod Security Admission, `securityContext`, default-deny, règles par labels |
-| **[08](08-modele-rbac-netpol-gatekeeper.md)** | **Fil rouge : RBAC, réseau et Gatekeeper** | Recette et production, script de vérification, pas de `latest`, limites obligatoires |
+| **[08](08-modele-rbac-netpol-gatekeeper.md)** | **Fil rouge : RBAC, réseau et Gatekeeper** | Recette et production, script de vérification, pas de `latest`, pas de NodePort en production |
 | **[09](09-analyse-statique-manifests-helm-terraform.md)** | **Analyse statique** | `helm template`, Trivy config, Checkov, Kubesec, Terraform, SonarQube |
 | **[10](10-journaux-audit-loki.md)** | **Journal d'audit et Loki** | Politique d'audit, niveaux Metadata / Request, qui a créé le binding, LogQL |
+
+## Jour 3
+
+| Atelier | Titre | Notions clés |
+| :---: | :--- | :--- |
+| **[11](11-supervision-prometheus-grafana.md)** | **Prometheus, Grafana et alertes** | Métriques de l'API du Campus, balayage de l'API, essais de jetons, PodMonitor, PrometheusRule, tableau de bord |
+| **[12](12-detection-falco-alertes.md)** | **Falco et alertes** | Appels système, shell dans un conteneur, `/etc/shadow`, pod privilégié, règle propre au Campus, alertes routées |
+| **[13](13-chaine-controle-bitbucket-pipelines.md)** | **Fil rouge : la chaîne DevSecOps dans Bitbucket** | Runner auto-hébergé, secrets, Dockerfiles, configurations, image, Quality Gate SonarQube, Cosign, déploiement, pipeline empoisonné |
 
 ---
 

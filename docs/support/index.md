@@ -49,6 +49,6 @@ Le support (170 diapositives : 1 à 102 pour le jour 1, 103 à 154 pour le jour 
 
 | Partie | Diapositives | Mise en pratique |
 | :--- | :---: | :--- |
-| **Module 4, partie 3** : de la métrique à l'alerte (Prometheus) | 155 à 156 | Atelier 11 |
-| **Module 4, partie 4** : sécurité à l'exécution (Falco) | 157 à 159 | Atelier 12 |
-| **Module 4, partie 5** : chaîne DevSecOps, provenance (Cosign), pipeline empoisonné, quiz | 160 à 170 | Atelier 13 |
+| **Module 4, partie 3** : de la métrique à l'alerte (Prometheus) | 155 à 156 | [Atelier 11](../ateliers/11-supervision-prometheus-grafana.md) |
+| **Module 4, partie 4** : sécurité à l'exécution (Falco) | 157 à 159 | [Atelier 12](../ateliers/12-detection-falco-alertes.md) |
+| **Module 4, partie 5** : chaîne DevSecOps, provenance (Cosign), pipeline empoisonné, quiz | 160 à 170 | [Atelier 13](../ateliers/13-chaine-controle-bitbucket-pipelines.md) |
