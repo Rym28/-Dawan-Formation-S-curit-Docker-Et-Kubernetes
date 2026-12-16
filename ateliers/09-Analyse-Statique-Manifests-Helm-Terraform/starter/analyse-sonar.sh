@@ -12,7 +12,7 @@
 set -euo pipefail
 
 PRENOM="${1:-}"
-SONAR_URL="${SONAR_URL:-https://sonar.3-228-71-236.sslip.io}"
+SONAR_URL="${SONAR_URL:-https://sonar.18-235-223-133.sslip.io}"
 
 # Prénom en minuscules, sans accent ni espace : il sert de nom de projet
 if ! [[ "$PRENOM" =~ ^[a-z0-9-]+$ ]]; then

@@ -295,7 +295,7 @@ SonarQube tourne sur l'**usine partagée** de la session, comme un serveur d'ent
 
 **Navigateur (PC)**
 
-1. Ouvrez <https://sonar.3-228-71-236.sslip.io> et connectez-vous avec votre identifiant (votre prénom) et le mot de passe reçu.
+1. Ouvrez <https://sonar.18-235-223-133.sslip.io> et connectez-vous avec votre identifiant (votre prénom) et le mot de passe reçu.
 2. En haut à droite : votre avatar → **My Account** → onglet **Security**.
 3. **Generate Tokens** : nom `atelier09`, type **Global Analysis Token**, expiration **30 days** → **Generate**.
 4. Copiez le jeton (`sqa_…`). Il ne s'affichera plus : ne le collez nulle part ailleurs que dans la commande suivante.
@@ -338,7 +338,7 @@ Au premier lancement, Docker télécharge d'abord l'image du scanner (lignes `Pu
 echo ${#SONAR_TOKEN}
 
 # Demande à SonarQube si ce jeton est valide (`-s` : sans barre de progression ; `-u "jeton:"` : le jeton comme identifiant, sans mot de passe ; `; echo` : passe à la ligne)
-curl -s -u "$SONAR_TOKEN:" https://sonar.3-228-71-236.sslip.io/api/authentication/validate; echo
+curl -s -u "$SONAR_TOKEN:" https://sonar.18-235-223-133.sslip.io/api/authentication/validate; echo
 ```
 
 * `0`, un autre nombre que `44`, ou `{"valid":false}` : refaites `read -rs SONAR_TOKEN` (collez avec clic droit → Coller), puis `export SONAR_TOKEN`, et relancez le script.
