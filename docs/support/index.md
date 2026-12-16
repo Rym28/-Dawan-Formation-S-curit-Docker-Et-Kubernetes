@@ -1,19 +1,21 @@
 # Support de cours
 
-Le support de la **partie cours** des jours 1 et 2, en lecture seule. Jour 1 : les rappels, le module 1 (les risques) et le module 2 (images, registre, analyse). Jour 2 : le module 3 (le cluster) et le début du module 4 (analyse statique, journaux). Chaque partie se termine par la slide de son atelier.
+Le support de la **partie cours**, en lecture seule. Jour 1 : les rappels, le module 1 (les risques) et le module 2 (images, registre, analyse). Jour 2 : le module 3 (le cluster) et le début du module 4 (analyse statique, journaux). Jour 3 : la suite du module 4 (métriques et alertes, sécurité à l'exécution, chaîne DevSecOps). Chaque partie se termine par la slide de son atelier.
 
 ---
 
 ## Support de présentation
 
-Le support (145 diapositives : 1 à 102 pour le jour 1, 103 à 145 pour le jour 2) se consulte ci-dessous. Naviguez avec les boutons ou les flèches du clavier (cliquez d'abord sur la visionneuse).
+Le support (170 diapositives : 1 à 102 pour le jour 1, 103 à 154 pour le jour 2, 155 à 170 pour le jour 3) se consulte ci-dessous. Naviguez avec les boutons ou les flèches du clavier (cliquez d'abord sur la visionneuse).
 
-<div id="slide-viewer" class="slide-viewer" tabindex="0" data-total="145" data-base="slides/">
+<a class="md-button" href="support-securite-docker-kubernetes.pdf" download>Télécharger le support (PDF, 1,4 Mo)</a>
+
+<div id="slide-viewer" class="slide-viewer" tabindex="0" data-total="170" data-base="slides/">
   <div class="sv-stage"><img class="sv-img" src="slides/slide-001.webp" alt="Diapositive 1" draggable="false"></div>
   <div class="sv-bar">
     <button type="button" class="sv-first md-button" title="Première diapositive">⏮</button>
     <button type="button" class="sv-prev md-button" title="Précédente">◀</button>
-    <span class="sv-count"><input class="sv-input" type="number" min="1" value="1" aria-label="Numéro de diapositive"> / <span class="sv-total">145</span></span>
+    <span class="sv-count"><input class="sv-input" type="number" min="1" value="1" aria-label="Numéro de diapositive"> / <span class="sv-total">170</span></span>
     <button type="button" class="sv-next md-button" title="Suivante">▶</button>
     <button type="button" class="sv-full md-button" title="Plein écran">⛶</button>
   </div>
@@ -39,6 +41,14 @@ Le support (145 diapositives : 1 à 102 pour le jour 1, 103 à 145 pour le jour 
 | :--- | :---: | :--- |
 | **Module 3, partie 1** : API server, RBAC, comptes de service, Secrets | 103 à 113 | [Atelier 06](../ateliers/06-acces-cluster-api-rbac-secrets.md) |
 | **Module 3, partie 2** : isoler les pods et le réseau | 114 à 122 | [Atelier 07](../ateliers/07-pod-security-networkpolicies.md) |
-| **Module 3, partie 3** : imposer les règles à l'entrée du cluster (Gatekeeper) | 123 à 130 | [Atelier 08](../ateliers/08-modele-rbac-netpol-gatekeeper.md) |
-| **Module 4, partie 1** : Helm, Terraform, analyse statique | 131 à 141 | [Atelier 09](../ateliers/09-analyse-statique-manifests-helm-terraform.md) |
-| **Module 4, partie 2** : centraliser les journaux, journal d'audit | 142 à 145 | [Atelier 10](../ateliers/10-journaux-audit-loki.md) |
+| **Module 3, partie 3** : imposer les règles à l'entrée du cluster (Gatekeeper) | 123 à 136 | [Atelier 08](../ateliers/08-modele-rbac-netpol-gatekeeper.md) |
+| **Module 4, partie 1** : Helm, Terraform, analyse statique | 137 à 147 | [Atelier 09](../ateliers/09-analyse-statique-manifests-helm-terraform.md) |
+| **Module 4, partie 2** : centraliser les journaux, journal d'audit | 148 à 154 | [Atelier 10](../ateliers/10-journaux-audit-loki.md) |
+
+## Plan du jour 3
+
+| Partie | Diapositives | Mise en pratique |
+| :--- | :---: | :--- |
+| **Module 4, partie 3** : de la métrique à l'alerte (Prometheus) | 155 à 156 | Atelier 11 |
+| **Module 4, partie 4** : sécurité à l'exécution (Falco) | 157 à 159 | Atelier 12 |
+| **Module 4, partie 5** : chaîne DevSecOps, provenance (Cosign), pipeline empoisonné, quiz | 160 à 170 | Atelier 13 |
