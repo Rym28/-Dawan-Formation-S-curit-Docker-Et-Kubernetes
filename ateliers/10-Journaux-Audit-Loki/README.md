@@ -79,11 +79,17 @@ ls
 
 **b) Objectif :** installer Loki (le stockage) et Promtail (la collecte des journaux des pods **et** du fichier d'audit).
 
-Le Campus tourne. Il reste à installer de quoi garder les journaux hors du nœud : Loki et Promtail.
+Le Campus tourne. Il reste à installer de quoi garder les journaux hors du nœud : Loki et Promtail. Si l'Atelier 08 a laissé le namespace `monitoring`, deux de ses protections bloqueraient Loki : Pod Security en `restricted` refuserait ses pods, et le `default-deny` réseau couperait Promtail de Loki. On les retire d'abord (si le namespace n'existe pas, ces deux commandes ne font rien).
 
 **Terminal `lab`**
 
 ```bash
+# Retire la règle Pod Security de l'Atelier 08 sur monitoring (le `-` final retire l'étiquette ; `2>/dev/null` : aucune erreur si le namespace n'existe pas)
+kubectl label namespace monitoring pod-security.kubernetes.io/enforce- 2>/dev/null
+
+# Retire les règles réseau de l'Atelier 08 sur monitoring (`--ignore-not-found` : pas d'erreur si elles n'existent pas)
+kubectl -n monitoring delete networkpolicy default-deny prometheus-sortie --ignore-not-found
+
 # Ajoute le dépôt de charts Helm de Grafana
 helm repo add grafana https://grafana.github.io/helm-charts
 
@@ -100,7 +106,7 @@ kubectl -n monitoring rollout status statefulset/loki --timeout=180s
 <div class="admonition success" markdown>
 <p class="admonition-title"><strong>Résultat attendu</strong></p>
 
-`STATUS: deployed`, puis `statefulset rolling update complete 1 pods at revision loki-…` : Loki est prêt.
+Rien pour les deux premières commandes (ou `namespace/monitoring unlabeled` et `networkpolicy.networking.k8s.io "default-deny" deleted` si l'Atelier 08 avait laissé le namespace), puis `STATUS: deployed`, puis `statefulset rolling update complete 1 pods at revision loki-…` : Loki est prêt.
 
 </div>
 
